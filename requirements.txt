@@ -1,0 +1,11 @@
+flask
+flask-cors
+gunicorn
+psutil
+requests
+selenium
+webdriver-manager
+fastapi
+uvicorn
+pydantic
+psycopg[binary]>=3.2,<4
