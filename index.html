@@ -1,725 +1,1235 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ExecutiveOne AI × Cognitive Speech AI — Unified Super App</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: '#050811',
-            panel: '#0c1324',
-            panelAlt: '#111b33',
-            accentCyan: '#22d3ee',
-            accentViolet: '#a78bfa',
-            accentEmerald: '#34d399',
-            accentRose: '#fb7185',
-            accentAmber: '#fbbf24',
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Speech AI — Real-Time Voice Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        surfaceBase: '#070b14',
+                        surfaceCard: '#0f172a',
+                        surfaceElevated: '#131d33',
+                        lineSoft: '#1e2d4a',
+                        accentCyan: '#22d3ee',
+                        accentViolet: '#a78bfa',
+                        accentEmerald: '#34d399',
+                        accentRose: '#fb7185',
+                        accentAmber: '#fbbf24',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.14), transparent),
+                radial-gradient(ellipse 60% 40% at 85% 15%, rgba(167, 139, 250, 0.12), transparent);
+            color: #f1f5f9;
+            overflow-x: hidden;
         }
-      }
-    }
-  </script>
-  <style>
-    :root {
-      --bg-base: #050811;
-      --bg-surface: rgba(12, 19, 36, 0.88);
-      --bg-elevated: rgba(20, 31, 58, 0.78);
-      --border-subtle: rgba(148, 163, 184, 0.16);
-    }
-    body {
-      font-family: 'Inter', sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.10), transparent 32%),
-        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 40%),
-        var(--bg-base);
-      color: #f1f5f9;
-      overflow-x: hidden;
-    }
-    .glass-card {
-      background: var(--bg-surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-    }
-    .glass-subtle {
-      background: var(--bg-elevated);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .mic-frame {
-      border-radius: 1.25rem;
-      background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.12), rgba(7, 11, 20, 0.94) 75%);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .mic-frame[data-state="listening"] { border-color: rgba(52, 211, 153, 0.85); box-shadow: 0 0 24px rgba(52, 211, 153, 0.22); }
-    .mic-frame[data-state="processing"] { border-color: rgba(251, 191, 36, 0.85); box-shadow: 0 0 24px rgba(251, 191, 36, 0.2); }
-    .mic-frame[data-state="error"] { border-color: rgba(251, 113, 133, 0.85); box-shadow: 0 0 24px rgba(251, 113, 133, 0.22); }
-    .wave-bar { width: 3px; min-height: 4px; height: 6px; border-radius: 999px; transition: height 0.07s ease-out, opacity 0.2s ease; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    .fade-in { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .leaflet-container { background: #0b1220 !important; z-index: 10; }
-    .device-frame-mobile { max-width: 416px !important; margin: auto; border-inline: 1px solid rgba(99, 102, 241, 0.35); }
-    .device-frame-tablet { max-width: 840px !important; margin: auto; border-inline: 1px solid rgba(99, 102, 241, 0.3); }
-    .device-frame-desktop { max-width: 100% !important; }
-  </style>
+        .panel-card {
+            background: linear-gradient(180deg, rgba(19, 29, 51, 0.88) 0%, rgba(12, 19, 36, 0.92) 100%);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+            box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+        .mic-frame {
+            border-radius: 1.25rem;
+            background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.12), rgba(7, 11, 20, 0.94) 75%);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .mic-frame[data-state="listening"] {
+            border-color: rgba(52, 211, 153, 0.85);
+            box-shadow: 0 0 24px rgba(52, 211, 153, 0.22);
+        }
+        .mic-frame[data-state="processing"] {
+            border-color: rgba(251, 191, 36, 0.85);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.2);
+        }
+        .mic-frame[data-state="success"] {
+            border-color: rgba(34, 211, 238, 0.75);
+        }
+        .mic-frame[data-state="error"] {
+            border-color: rgba(251, 113, 133, 0.85);
+            box-shadow: 0 0 24px rgba(251, 113, 133, 0.22);
+        }
+        .wave-bar {
+            width: 3px;
+            min-height: 4px;
+            height: 6px;
+            border-radius: 999px;
+            transition: height 0.07s ease-out, opacity 0.2s ease;
+        }
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: #070b14; }
+        ::-webkit-scrollbar-thumb { background: #1e2d4a; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+    </style>
 </head>
-<body class="antialiased selection:bg-cyan-400 selection:text-slate-950">
-
-  <div class="min-h-screen flex flex-col lg:flex-row">
-    <!-- Mobile Top Bar -->
-    <div class="lg:hidden flex items-center justify-between glass-card text-white px-3.5 py-2.5 sticky top-0 z-40 border-b border-slate-800/90">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-amber-500 flex items-center justify-center text-white shrink-0">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </div>
-        <div class="truncate">
-          <div class="font-bold text-sm truncate">ExecutiveOne <span class="text-cyan-400">× Speech AI</span></div>
-          <div class="text-[10px] text-emerald-400 truncate">18 Modules • 9-Stage Voice Pipeline</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="toggleVoiceListening()" class="min-w-[38px] min-h-[38px] rounded-xl bg-indigo-600 text-white flex items-center justify-center"><i data-lucide="mic" class="w-4 h-4"></i></button>
-        <button onclick="openSOSModal()" class="min-w-[38px] min-h-[38px] rounded-xl bg-rose-600 text-white flex items-center justify-center"><i data-lucide="siren" class="w-4 h-4"></i></button>
-        <button onclick="toggleMobileSidebar()" class="min-w-[38px] min-h-[38px] rounded-xl glass-subtle text-white flex items-center justify-center"><i data-lucide="menu" class="w-4 h-4"></i></button>
-      </div>
-    </div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 glass-card text-slate-200 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 flex flex-col justify-between border-r border-slate-800/90 shrink-0">
-      <div class="overflow-y-auto">
-        <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-amber-500 flex items-center justify-center text-white shadow-lg">
-              <i data-lucide="compass" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <div class="font-bold text-white text-sm tracking-tight">ExecutiveOne <span class="text-cyan-400">× Speech AI</span></div>
-              <div class="text-[10px] text-slate-400">v2.0 • Unified Voice Super App</div>
-            </div>
-          </div>
-          <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-
-        <div class="px-3.5 py-2.5 mx-3 mt-3 rounded-xl glass-subtle space-y-1 text-[10px] font-mono">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-400">Spring Boot :8080</span>
-            <span id="spring-badge" class="font-bold text-amber-400">CHECKING</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-400">Flask Speech API</span>
-            <span id="flask-badge" class="font-bold text-amber-400">CHECKING</span>
-          </div>
-        </div>
-
-        <nav id="sidebar-nav" class="mt-3 px-3 space-y-1 pb-4"></nav>
-      </div>
-
-      <div class="p-3.5 border-t border-slate-800/80">
-        <div class="p-3 rounded-2xl glass-subtle space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-1.5"><i data-lucide="mic" class="w-3.5 h-3.5 text-cyan-400"></i> Voice Engine</span>
-            <span id="sidebar-voice-state" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">Idle</span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="toggleVoiceListening()" class="min-h-[38px] px-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] flex items-center justify-center gap-1"><i data-lucide="mic" class="w-3.5 h-3.5"></i> <span id="sidebar-listen-label">Start Mic</span></button>
-            <button onclick="toggleVoiceMute()" class="min-h-[38px] px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[11px] flex items-center justify-center gap-1"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i> <span id="sidebar-mute-label">Unmuted</span></button>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Workspace -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="glass-card border-b border-slate-800/90 sticky top-0 z-30 px-3 sm:px-5 py-2.5">
-        <div class="max-w-7xl mx-auto flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <div class="min-h-[38px] flex items-center gap-1.5 glass-subtle px-2.5 rounded-xl text-xs">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-400"></i>
-              <select id="city-selector" onchange="updateCity(this.value)" class="bg-transparent focus:outline-none cursor-pointer font-semibold text-slate-100">
-                <option value="bengaluru" selected>Bengaluru, KA</option>
-                <option value="chennai">Chennai, TN</option>
-                <option value="hyderabad">Hyderabad, TS</option>
-                <option value="mumbai">Mumbai, MH</option>
-                <option value="delhi">New Delhi, DL</option>
-              </select>
-            </div>
-            <div class="min-h-[38px] flex items-center gap-1.5 glass-subtle px-2.5 rounded-xl text-xs text-cyan-300">
-              <i data-lucide="languages" class="w-3.5 h-3.5 text-cyan-400"></i>
-              <select id="locale-selector" onchange="updateVoiceLocale(this.value)" class="bg-slate-900 text-cyan-200 focus:outline-none cursor-pointer font-semibold">
-                <option value="en-IN" selected>EN — English (India)</option>
-                <option value="ta-IN">TA — தமிழ் (Tamil)</option>
-                <option value="hi-IN">HI — हिंदी (Hindi)</option>
-                <option value="kn-IN">KN — ಕನ್ನಡ (Kannada)</option>
-                <option value="te-IN">TE — తెలుగు (Telugu)</option>
-                <option value="ml-IN">ML — മലയാളം (Malayalam)</option>
-                <option value="bn-IN">BN — বাংলা (Bengali)</option>
-                <option value="mr-IN">MR — मराठी (Marathi)</option>
-                <option value="gu-IN">GU — ગુજરાતી (Gujarati)</option>
-                <option value="pa-IN">PA — ਪੰਜਾਬੀ (Punjabi)</option>
-                <option value="or-IN">OR — ଓଡ଼ିଆ (Odia)</option>
-              </select>
-            </div>
-            <div class="min-h-[38px] flex items-center glass-subtle p-0.5 rounded-xl text-[11px]">
-              <button data-device="auto" onclick="setDeviceLayout('auto')" class="device-btn px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white">Auto</button>
-              <button data-device="mobile" onclick="setDeviceLayout('mobile')" class="device-btn px-2 py-1 rounded-lg font-semibold text-slate-300">Mob</button>
-              <button data-device="tablet" onclick="setDeviceLayout('tablet')" class="device-btn px-2 py-1 rounded-lg font-semibold text-slate-300">Tab</button>
-              <button data-device="desktop" onclick="setDeviceLayout('desktop')" class="device-btn px-2 py-1 rounded-lg font-semibold text-slate-300">Desk</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-1.5 flex-1 max-w-2xl">
-            <div class="relative flex-1 min-w-0">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="top-ai-input" type="text" onkeydown="if(event.key==='Enter') executeCommandFromInput('top-ai-input')" placeholder="Try: 'Open YouTube and search A. R. Rahman', 'pay ₹450', 'is 97 prime', 'note that ...'" class="w-full min-h-[38px] pl-8 pr-3 py-1.5 glass-subtle rounded-xl text-xs text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400" />
-            </div>
-            <button onclick="toggleVoiceListening()" class="min-h-[38px] px-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-1"><i data-lucide="mic" class="w-3.5 h-3.5"></i> <span id="top-listen-label">Listen</span></button>
-            <button onclick="executeCommandFromInput('top-ai-input')" class="min-h-[38px] px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-semibold rounded-xl">Run</button>
-            <button onclick="openSOSModal()" class="min-h-[38px] px-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl flex items-center gap-1"><i data-lucide="siren" class="w-3.5 h-3.5"></i> SOS</button>
-          </div>
-        </div>
-
-        <div class="max-w-7xl mx-auto mt-2 pt-2 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span id="stt-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
-              <span id="stt-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span id="stt-status-label">Mic Standby</span>
+<body class="min-h-screen flex flex-col font-sans selection:bg-cyan-400 selection:text-slate-950">
+    <nav class="sticky top-0 z-50 flex flex-col md:flex-row items-center justify-between px-6 py-4 bg-surfaceCard/85 backdrop-blur-xl border-b border-lineSoft">
+        <div class="flex items-center gap-3">
+            <span id="navPulseDot" class="relative flex h-2.5 w-2.5">
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500"></span>
             </span>
-            <span id="active-category-pill" class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-semibold shrink-0">Category: NAVIGATION</span>
-            <span class="text-slate-400 truncate">Transcript: <strong id="stt-final-text" class="text-white">—</strong> <span id="stt-interim-text" class="text-amber-300 italic"></span></span>
-          </div>
-          <div class="flex items-center gap-3 text-[10px] font-mono">
-            <span id="active-timer-pill" class="hidden text-amber-300 font-bold"></span>
-            <span id="live-gps-pill" class="text-slate-400">GPS: Hub</span>
-            <span id="tts-status-label" class="text-emerald-400 font-semibold">Voice: ON</span>
-          </div>
+            <span id="navLogo" class="text-lg md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-accentCyan via-sky-300 to-accentViolet bg-clip-text text-transparent">
+                Cognitive Speech AI
+            </span>
         </div>
-      </header>
-
-      <div id="device-stage" class="flex-1 w-full device-frame-desktop">
-        <main id="main-viewport" class="p-3.5 sm:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
-      </div>
-    </div>
-  </div>
-
-  <!-- SOS Modal -->
-  <div id="sos-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl max-w-lg w-full border-2 border-rose-500 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-rose-600 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2"><i data-lucide="siren" class="w-5 h-5"></i><h3 class="font-bold text-sm">Emergency SOS & Dispatch</h3></div>
-        <button onclick="closeSOSModal()" class="p-1.5 rounded-lg bg-rose-700 hover:bg-rose-800"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-5 space-y-3 text-xs">
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="showToast('Initiating 112 National Emergency...')" class="p-3 rounded-xl bg-rose-950/60 border border-rose-800 font-bold text-rose-300">112 SOS</button>
-          <button onclick="showToast('Initiating 108 Ambulance...')" class="p-3 rounded-xl bg-rose-950/60 border border-rose-800 font-bold text-rose-300">108 Medical</button>
-          <button onclick="showToast('Locating Nearest 24x7 Hospital ER...')" class="p-3 rounded-xl glass-subtle font-bold text-white">Nearest ER</button>
+        <div class="flex flex-wrap items-center justify-center gap-6 mt-3 md:mt-0">
+            <ul class="flex items-center gap-5 list-none text-sm font-medium">
+                <li><a href="#console" id="navLinkConsole" class="text-slate-300 hover:text-accentCyan transition-colors">Console</a></li>
+                <li><a href="#pipeline" class="text-slate-300 hover:text-accentCyan transition-colors">Pipeline</a></li>
+                <li><a href="#telemetry" class="text-slate-300 hover:text-accentCyan transition-colors">Activity</a></li>
+            </ul>
+            <div class="flex items-center gap-2 bg-surfaceBase px-3 py-1.5 rounded-xl border border-lineSoft">
+                <label for="langSelect" id="langLabel" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">LN</label>
+                <select id="langSelect" class="bg-transparent text-slate-100 font-mono text-xs font-bold cursor-pointer outline-none">
+                    <option value="en" class="bg-surfaceCard text-white">EN</option>
+                    <option value="ta" class="bg-surfaceCard text-white">TA</option>
+                    <option value="hi" class="bg-surfaceCard text-white">HI</option>
+                    <option value="kn" class="bg-surfaceCard text-white">KN</option>
+                    <option value="te" class="bg-surfaceCard text-white">TE</option>
+                    <option value="ml" class="bg-surfaceCard text-white">ML</option>
+                    <option value="bn" class="bg-surfaceCard text-white">BN</option>
+                    <option value="mr" class="bg-surfaceCard text-white">MR</option>
+                    <option value="gu" class="bg-surfaceCard text-white">GU</option>
+                    <option value="pa" class="bg-surfaceCard text-white">PA</option>
+                    <option value="or" class="bg-surfaceCard text-white">OR</option>
+                </select>
+            </div>
         </div>
-        <button onclick="broadcastSOSAlert()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Broadcast SOS & Current GPS Coordinates</button>
-      </div>
-    </div>
-  </div>
+    </nav>
 
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm"></div>
+    <section id="console" class="max-w-5xl mx-auto w-full px-6 pt-10 pb-6 text-center">
+        <h1 id="heroTitle" class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight text-white">Cognitive Speech AI</h1>
+        <p id="heroDesc" class="text-slate-400 max-w-2xl mx-auto text-sm mb-6">
+            Real-time speech capture, intent resolution, and backend execution backed by Flask and PostgreSQL.
+        </p>
 
-  <script>
-    const SPRING_BASE = 'http://localhost:8080';
-    const FLASK_BASE = 'https://cognitive-speech-ai-api.onrender.com';
-
-    const STAGE_NAMES = [
-      'Live Audio Capture', 'Speech-to-Text Engine', 'Language Detection',
-      'Intent Recognition', 'Entity & Keyword Extraction', 'Dynamic Module Selection',
-      'Backend / API Execution', 'Result Retrieval', 'AI Voice Response'
-    ];
-
-    const PLATFORMS = [
-      { name: 'amazon', aliases: ['அமேசான்', 'अमेज़न', 'ಅಮೆಜಾನ್'], base: 'https://www.amazon.in/', search: '/s?k=' },
-      { name: 'flipkart', aliases: ['flipkart shopping'], base: 'https://www.flipkart.com/', search: '/search?q=' },
-      { name: 'myntra', aliases: ['fashion'], base: 'https://www.myntra.com/', search: '/' },
-      { name: 'meesho', aliases: [], base: 'https://www.meesho.com/', search: '/search?q=' },
-      { name: 'zomato', aliases: ['food', 'biryani'], base: 'https://www.zomato.com/', search: '/india?q=' },
-      { name: 'swiggy', aliases: [], base: 'https://www.swiggy.com/', search: '/search?query=' },
-      { name: 'blinkit', aliases: ['grocery delivery'], base: 'https://blinkit.com/', search: '/s/?q=' },
-      { name: 'gmail', aliases: ['email', 'mail', 'inbox'], base: 'https://mail.google.com/mail/u/0/', search: '#search/' },
-      { name: 'youtube', aliases: ['videos', 'songs', 'யூடியூப்', 'यूट्यूब', 'ಯೂಟ್ಯೂಬ್'], base: 'https://www.youtube.com/', search: '/results?search_query=' },
-      { name: 'spotify', aliases: ['music'], base: 'https://open.spotify.com/', search: '/search/' },
-      { name: 'whatsapp', aliases: ['chat'], base: 'https://web.whatsapp.com/', search: '' },
-      { name: 'google', aliases: ['google search'], base: 'https://www.google.com/', search: '/search?q=' },
-      { name: 'github', aliases: [], base: 'https://github.com/', search: '/search?q=' },
-      { name: 'linkedin', aliases: [], base: 'https://www.linkedin.com/', search: '/search/results/all/?keywords=' },
-      { name: 'google maps', aliases: ['maps'], base: 'https://www.google.com/maps', search: '/search/' },
-      { name: 'wikipedia', aliases: ['wiki'], base: 'https://en.wikipedia.org/', search: '/wiki/Special:Search?search=' },
-      { name: 'irctc', aliases: ['train', 'railway'], base: 'https://www.irctc.co.in/', search: '/nget/train-search' },
-      { name: 'redbus', aliases: ['bus'], base: 'https://www.redbus.in/', search: '' },
-      { name: 'rapido', aliases: ['bike taxi', 'ராபிடோ', 'रैपिडो'], base: 'https://www.rapido.bike/', search: '' },
-      { name: 'uber', aliases: ['cab', 'taxi'], base: 'https://www.uber.com/', search: '' },
-      { name: 'digilocker', aliases: [], base: 'https://www.digilocker.gov.in/', search: '' },
-      { name: 'weather', aliases: ['forecast'], base: 'https://weather.com/', search: '/weather/today/l/' }
-    ];
-
-    const MODULES_18 = [
-      { id: 'dashboard', num: '01', label: 'Executive Dashboard', icon: 'layout-dashboard' },
-      { id: 'voice', num: '02', label: 'Speech AI Pipeline (01–09)', icon: 'mic' },
-      { id: 'payments', num: '03', label: 'Payments & UPI Hub', icon: 'indian-rupee' },
-      { id: 'shopping', num: '04', label: 'Shopping & Marketplace', icon: 'shopping-bag' },
-      { id: 'food', num: '05', label: 'Food, Grocery & Services', icon: 'utensils' },
-      { id: 'maps', num: '06', label: 'Smart Maps & Live GPS', icon: 'map' },
-      { id: 'documents', num: '07', label: 'DigiLocker & Identity', icon: 'file-badge-2' },
-      { id: 'finance', num: '08', label: 'Personal Finance & AA', icon: 'pie-chart' },
-      { id: 'family', num: '09', label: 'Smart Family & Lifestyle', icon: 'users' },
-      { id: 'automation', num: '10', label: 'AI Productivity & Flows', icon: 'wand-2' },
-      { id: 'support', num: '11', label: 'Customer Support Desk', icon: 'life-buoy' },
-      { id: 'business', num: '12', label: 'Business & Team Ops', icon: 'briefcase' },
-      { id: 'notes', num: '13', label: 'Notes & Web Search Hub', icon: 'file-text' },
-      { id: 'clockmath', num: '14', label: 'Clock, Timers & Math', icon: 'calculator' },
-      { id: 'healthcare', num: '15', label: 'Medical & Healthcare', icon: 'heart-pulse' },
-      { id: 'comms', num: '16', label: 'Comms, Device & GPS', icon: 'radio' },
-      { id: 'panchangam', num: '17', label: 'Daily Panchangam', icon: 'sun' },
-      { id: 'safety', num: '18', label: 'Safety, SOS & Java Core', icon: 'shield-alert' }
-    ];
-
-    const cityData = {
-      bengaluru: { name: 'Bengaluru, Karnataka', lat: 12.9716, lng: 77.5946, weather: '24°C • Clear Breeze', sunrise: '06:32 AM', sunset: '05:54 PM', rahu: '10:48 AM – 12:13 PM', abhijit: '11:50 AM – 12:36 PM' },
-      chennai: { name: 'Chennai, Tamil Nadu', lat: 13.0827, lng: 80.2707, weather: '28°C • Coastal Sunny', sunrise: '06:21 AM', sunset: '05:43 PM', rahu: '10:37 AM – 12:02 PM', abhijit: '11:39 AM – 12:25 PM' },
-      hyderabad: { name: 'Hyderabad, Telangana', lat: 17.3850, lng: 78.4867, weather: '25°C • Clear Sky', sunrise: '06:36 AM', sunset: '05:42 PM', rahu: '10:46 AM – 12:09 PM', abhijit: '11:46 AM – 12:32 PM' },
-      mumbai: { name: 'Mumbai, Maharashtra', lat: 19.0760, lng: 72.8777, weather: '29°C • Sunny', sunrise: '07:02 AM', sunset: '06:02 PM', rahu: '11:09 AM – 12:32 PM', abhijit: '12:09 PM – 12:54 PM' },
-      delhi: { name: 'New Delhi, Delhi', lat: 28.6139, lng: 77.2090, weather: '19°C • Crisp Air', sunrise: '07:04 AM', sunset: '05:25 PM', rahu: '10:57 AM – 12:14 PM', abhijit: '11:53 AM – 12:35 PM' }
-    };
-
-    const appState = {
-      activeTab: 'voice',
-      activeCategory: 'NAVIGATION',
-      city: 'bengaluru',
-      voiceLocale: 'en-IN',
-      continuousMode: false,
-      sameTabMode: false,
-      isMuted: false,
-      isListening: false,
-      manualStopRequested: false,
-      recognition: null,
-      waveTimer: null,
-      springOnline: false,
-      flaskOnline: false,
-      lastLatency: '--',
-      lastHttpStatus: '--',
-      lastDetectedLang: '--',
-      lastEntities: '--',
-      lastModule: '--',
-      lastContext: { platform: null, query: null },
-      finalTranscript: '',
-      interimTranscript: '',
-      liveCoords: { lat: 12.9716, lng: 77.5946, source: 'City Hub' },
-      stages: STAGE_NAMES.map((name, i) => ({ id: i + 1, name, status: 'IDLE', detail: 'Awaiting execution', state: 'inactive' })),
-      commandHistory: [],
-      scheduleBlocks: [], paymentBlocks: [], shoppingBlocks: [], foodServiceBlocks: [],
-      mapPinBlocks: [], documentBlocks: [], financeBlocks: [], familyBlocks: [],
-      automationBlocks: [], supportBlocks: [], businessBlocks: [], notesBlocks: [],
-      searchHistoryBlocks: [], clockTimers: [], mathHistoryBlocks: [], healthBlocks: [],
-      commsBlocks: [], safetyBlocks: [], paymentMode: 'UPI ID'
-    };
-
-    const detectScriptLanguage = (text, fallback) => {
-      if (/[\u0B80-\u0BFF]/.test(text)) return 'ta';
-      if (/[\u0C80-\u0CFF]/.test(text)) return 'kn';
-      if (/[\u0C00-\u0C7F]/.test(text)) return 'te';
-      if (/[\u0D00-\u0D7F]/.test(text)) return 'ml';
-      if (/[\u0980-\u09FF]/.test(text)) return 'bn';
-      if (/[\u0A80-\u0AFF]/.test(text)) return 'gu';
-      if (/[\u0A00-\u0A7F]/.test(text)) return 'pa';
-      if (/[\u0B00-\u0B7F]/.test(text)) return 'or';
-      if (/[\u0900-\u097F]/.test(text)) return fallback.startsWith('mr') ? 'mr' : 'hi';
-      return fallback.split('-')[0] || 'en';
-    };
-
-    const setStage = (id, status, detail = '', state = 'active') => {
-      const s = appState.stages.find(x => x.id === id);
-      if (!s) return;
-      s.status = status; s.detail = detail || status; s.state = state;
-      if (appState.activeTab === 'voice') {
-        const stEl = document.getElementById(`stageStatus${id}`);
-        const dtEl = document.getElementById(`stageDetail${id}`);
-        const card = document.getElementById(`stageCard${id}`);
-        if (stEl) stEl.textContent = status;
-        if (dtEl) dtEl.textContent = s.detail;
-        if (stEl) stEl.className = `text-[10px] font-mono font-bold ${state === 'done' ? 'text-accentEmerald' : state === 'error' ? 'text-accentRose' : state === 'active' ? 'text-accentAmber' : 'text-slate-500'}`;
-        if (card) card.style.borderColor = state === 'done' ? 'rgba(52,211,153,0.45)' : state === 'error' ? 'rgba(251,113,133,0.6)' : state === 'active' ? 'rgba(34,211,238,0.6)' : 'rgba(148,163,184,0.16)';
-      }
-    };
-
-    const resetStages = () => {
-      appState.stages.forEach(s => setStage(s.id, 'IDLE', 'Awaiting execution', 'inactive'));
-      if (appState.activeTab === 'voice') renderCurrentTab();
-    };
-
-    const resolvePlatformRoute = (raw) => {
-      const norm = raw.toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim();
-      const routes = PLATFORMS.flatMap(p => [p.name, ...(p.aliases || [])].map(label => ({ label, route: p }))).sort((a, b) => b.label.length - a.label.length);
-      for (const { label, route } of routes) {
-        const esc = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const pat = /^[a-z0-9._\s-]+$/i.test(label) ? new RegExp(`(^|[^a-z0-9])${esc}([^a-z0-9]|$)`, 'i') : new RegExp(esc, 'i');
-        const m = norm.match(pat);
-        if (!m) continue;
-        const q = norm.replace(m[0], ' ').replace(/^(open|launch|go to|search|find|play)\s+/i, '').replace(/\b(and|please|my|the|app|on|for)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-        const canSearch = Boolean(q && route.search && route.search !== '/');
-        const base = route.base.replace(/\/$/, '');
-        const url = canSearch ? `${base}${route.search}${encodeURIComponent(q).replace(/%20/g, '+')}` : route.base;
-        return { platform: route.name, query: canSearch ? q : '', intent: canSearch ? `SEARCH_${route.name.toUpperCase()}` : `OPEN_${route.name.toUpperCase()}`, url, action: canSearch ? `Opening ${route.name} for "${q}"` : `Opening ${route.name}` };
-      }
-      return null;
-    };
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
-      const c = new AbortController();
-      const t = setTimeout(() => c.abort(), timeoutMs);
-      try { return await fetch(url, { ...options, signal: c.signal }); } finally { clearTimeout(t); }
-    }
-
-    async function checkBackends() {
-      try {
-        const r = await fetchWithTimeout(`${SPRING_BASE}/api/health`, {}, 2200);
-        appState.springOnline = r.ok;
-      } catch { appState.springOnline = false; }
-      try {
-        const r = await fetchWithTimeout(`${FLASK_BASE}/api/health`, {}, 4500);
-        appState.flaskOnline = r.ok;
-      } catch { appState.flaskOnline = false; }
-      const sb = document.getElementById('spring-badge');
-      const fb = document.getElementById('flask-badge');
-      if (sb) { sb.textContent = appState.springOnline ? 'ONLINE' : 'OFFLINE'; sb.className = `font-bold ${appState.springOnline ? 'text-emerald-400' : 'text-rose-400'}`; }
-      if (fb) { fb.textContent = appState.flaskOnline ? 'ONLINE' : 'OFFLINE'; fb.className = `font-bold ${appState.flaskOnline ? 'text-emerald-400' : 'text-rose-400'}`; }
-    }
-
-    async function processDynamicVoiceCommand(rawText, source = 'TEXT') {
-      const cmd = String(rawText || '').trim();
-      if (!cmd) return;
-      const startedAt = performance.now();
-      appState.finalTranscript = cmd;
-      updateVoiceUI();
-
-      setStage(1, 'DONE', source, 'done');
-      setStage(2, 'DONE', cmd, 'done');
-      const det = detectScriptLanguage(cmd, appState.voiceLocale);
-      appState.lastDetectedLang = `${det.toUpperCase()} (${appState.voiceLocale})`;
-      setStage(3, 'DONE', appState.lastDetectedLang, 'done');
-
-      const lower = cmd.toLowerCase();
-      let intent = 'EXECUTIVE_ACTION', summary = '', targetTab = appState.activeTab, url = null, mod = 'executive_router';
-
-      // 1) Platform Launch / Search Router (Cognitive Speech AI)
-      const plat = resolvePlatformRoute(cmd);
-      if (plat && !/\b(pay|upi|order|grocery|note that|is \d+ prime)\b/.test(lower)) {
-        intent = plat.intent; summary = plat.action; url = plat.url; mod = `${plat.platform}_executor`;
-        appState.lastContext = { platform: plat.platform, query: plat.query };
-        appState.lastEntities = `${plat.platform} | ${plat.query || 'open'}`;
-      }
-      // 2) ExecutiveOne AI 18-Module Handlers
-      else if (/\b(pay|upi|recharge|bill)\b/.test(lower)) {
-        const amt = parseFloat((cmd.match(/(\d+(?:\.\d{1,2})?)/) || [])[1]) || 199;
-        appState.paymentBlocks.unshift({ id: 'UPI-' + Date.now().toString().slice(-4), target: cmd, amount: amt, mode: appState.paymentMode, timestamp: new Date().toLocaleTimeString() });
-        intent = 'PAYMENT_UPI'; mod = 'payments_module'; targetTab = 'payments'; summary = `Prepared UPI request (₹${amt}).`;
-      } else if (/\b(buy|shop|order|cart|grocery|food)\b/.test(lower)) {
-        const amt = parseFloat((cmd.match(/(\d+(?:\.\d{1,2})?)/) || [])[1]) || 299;
-        appState.shoppingBlocks.unshift({ id: 'ORD-' + Date.now().toString().slice(-4), item: cmd, price: amt, status: 'In Cart' });
-        intent = 'SHOPPING_ORDER'; mod = 'shopping_module'; targetTab = 'shopping'; summary = `Added order block (₹${amt}).`;
-      } else if (lower.startsWith('note that ')) {
-        const txt = cmd.slice(10).trim();
-        appState.notesBlocks.unshift({ id: 'NOTE-' + Date.now().toString().slice(-4), text: txt, timestamp: new Date().toLocaleTimeString() });
-        intent = 'SAVE_NOTE'; mod = 'notes_module'; targetTab = 'notes'; summary = `Saved note: "${txt}"`;
-      } else if (/^is (-?\d+) prime\??$/i.test(lower)) {
-        const n = parseInt(lower.match(/^is (-?\d+) prime/i)[1], 10);
-        let prime = n >= 2; for (let i = 2; i * i <= n; i++) if (n % i === 0) prime = false;
-        const ans = `${n} is ${prime ? 'PRIME' : 'NOT prime'}.`;
-        appState.mathHistoryBlocks.unshift({ query: cmd, answer: ans, timestamp: new Date().toLocaleTimeString() });
-        intent = 'MATH_PRIME'; mod = 'math_utils'; targetTab = 'clockmath'; summary = ans;
-      } else if (lower.startsWith('directions to ')) {
-        const dest = cmd.slice(14).trim();
-        url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
-        appState.mapPinBlocks.unshift({ id: 'DIR-' + Date.now().toString().slice(-4), name: dest, category: 'Route' });
-        intent = 'DIRECTIONS'; mod = 'maps_module'; targetTab = 'maps'; summary = `Directions queued for ${dest}.`;
-      } else {
-        appState.scheduleBlocks.unshift({ id: 'SCH-' + Date.now().toString().slice(-4), title: cmd, completed: false, timestamp: new Date().toLocaleTimeString() });
-        intent = 'SCHEDULE_TASK'; mod = 'dashboard_tasks'; targetTab = 'dashboard'; summary = `Added task: "${cmd}"`;
-      }
-
-      appState.lastModule = mod;
-      setStage(4, 'DONE', intent, 'done');
-      setStage(5, 'DONE', appState.lastEntities !== '--' ? appState.lastEntities : cmd.slice(0, 32), 'done');
-      setStage(6, 'DONE', mod, 'done');
-
-      // 3) Dual Backend Sync (Spring Boot -> Flask fallback -> Client OK)
-      setStage(7, 'ACTIVE', 'Syncing backend...', 'active');
-      let backendStatus = 'CLIENT_OK';
-      if (appState.springOnline) {
-        try {
-          const r = await fetchWithTimeout(`${SPRING_BASE}/api/command`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: cmd }) }, 2500);
-          appState.lastHttpStatus = `SB ${r.status}`; backendStatus = 'SPRING_OK';
-        } catch { backendStatus = 'CLIENT_OK'; }
-      } else if (appState.flaskOnline) {
-        try {
-          const r = await fetchWithTimeout(`${FLASK_BASE}/api/command`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ command: cmd, lang: det, mode: source }) }, 5000);
-          appState.lastHttpStatus = `FL ${r.status}`; backendStatus = 'FLASK_OK';
-        } catch { backendStatus = 'CLIENT_OK'; }
-      } else {
-        appState.lastHttpStatus = 'LOCAL';
-      }
-
-      const elapsed = Math.round(performance.now() - startedAt);
-      appState.lastLatency = `${elapsed}ms`;
-      setStage(7, 'DONE', backendStatus, 'done');
-      setStage(8, 'DONE', url || summary, 'done');
-
-      // 4) Speak & optionally open URL
-      speakFeedback(summary);
-      if (url) {
-        if (appState.sameTabMode) window.location.assign(url);
-        else window.open(url, '_blank', 'noopener,noreferrer');
-      }
-
-      appState.commandHistory.unshift({
-        time: new Date().toLocaleTimeString(),
-        mode: source, command: cmd, intent, status: backendStatus, ms: elapsed, url
-      });
-
-      if (appState.activeTab !== targetTab && !plat) switchTab(targetTab);
-      else renderCurrentTab();
-      showToast(summary);
-    }
-
-    function speakFeedback(txt) {
-      if (appState.isMuted || !('speechSynthesis' in window) || !txt) { setStage(9, 'IDLE', 'Muted', 'inactive'); return; }
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = appState.voiceLocale;
-      setStage(9, 'SPEAKING', appState.voiceLocale, 'active');
-      u.onend = () => setStage(9, 'DONE', 'Spoken', 'done');
-      window.speechSynthesis.speak(u);
-    }
-
-    function startWave() {
-      stopWave();
-      let phase = 0;
-      appState.waveTimer = setInterval(() => {
-        phase += 0.45;
-        document.querySelectorAll('.wave-bar').forEach((bar, i) => {
-          bar.style.height = `${Math.max(5, Math.round((0.5 + 0.5 * Math.sin(phase + i * 0.65)) * 28))}px`;
-          bar.style.opacity = '0.9';
-        });
-      }, 90);
-    }
-
-    function stopWave() {
-      if (appState.waveTimer) clearInterval(appState.waveTimer);
-      document.querySelectorAll('.wave-bar').forEach(b => { b.style.height = '6px'; b.style.opacity = '0.35'; });
-    }
-
-    function initSpeech() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return;
-      const r = new SR();
-      r.interimResults = true;
-      r.onstart = () => { appState.isListening = true; startWave(); updateVoiceUI(); };
-      r.onresult = (e) => {
-        let interim = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const txt = (e.results[i][0]?.transcript || '').trim();
-          if (e.results[i].isFinal && txt) processDynamicVoiceCommand(txt, 'VOICE');
-          else interim += txt;
-        }
-        appState.interimTranscript = interim;
-        updateVoiceUI();
-      };
-      r.onend = () => {
-        appState.isListening = false; stopWave(); updateVoiceUI();
-        if (appState.continuousMode && !appState.manualStopRequested) try { r.start(); } catch {}
-      };
-      appState.recognition = r;
-    }
-
-    function toggleVoiceListening() {
-      if (!appState.recognition) return showToast('Speech Recognition unsupported in this browser.');
-      if (appState.isListening) { appState.manualStopRequested = true; appState.recognition.stop(); }
-      else { appState.manualStopRequested = false; appState.recognition.continuous = appState.continuousMode; appState.recognition.lang = appState.voiceLocale; appState.recognition.start(); }
-    }
-
-    function toggleVoiceMute() { appState.isMuted = !appState.isMuted; updateVoiceUI(); }
-    function executeCommandFromInput(id) { const el = document.getElementById(id); if (el?.value.trim()) { processDynamicVoiceCommand(el.value.trim(), 'TEXT'); el.value = ''; } }
-
-    function updateVoiceUI() {
-      document.getElementById('top-listen-label').textContent = appState.isListening ? 'Stop' : 'Listen';
-      document.getElementById('sidebar-listen-label').textContent = appState.isListening ? 'Stop Mic' : 'Start Mic';
-      document.getElementById('sidebar-mute-label').textContent = appState.isMuted ? 'Muted' : 'Unmuted';
-      document.getElementById('stt-status-label').textContent = appState.isListening ? `Listening (${appState.voiceLocale})` : 'Mic Standby';
-      document.getElementById('stt-dot').className = `w-2 h-2 rounded-full ${appState.isListening ? 'bg-emerald-400 animate-ping' : 'bg-slate-400'}`;
-      document.getElementById('stt-final-text').textContent = appState.finalTranscript || '—';
-      document.getElementById('stt-interim-text').textContent = appState.interimTranscript ? `(${appState.interimTranscript}...)` : '';
-      document.getElementById('tts-status-label').textContent = appState.isMuted ? 'Voice: OFF' : 'Voice: ON';
-      const mf = document.getElementById('micConsoleFrame');
-      if (mf) mf.dataset.state = appState.isListening ? 'listening' : 'idle';
-      lucide.createIcons();
-    }
-
-    function renderSidebarNav() {
-      const nav = document.getElementById('sidebar-nav');
-      nav.innerHTML = MODULES_18.map(m => `
-        <button onclick="switchTab('${m.id}')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-medium transition ${appState.activeTab === m.id ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-300 hover:bg-slate-800/80'}">
-          <span class="flex items-center gap-2 truncate"><span class="text-[10px] font-mono opacity-60">${m.num}</span><i data-lucide="${m.icon}" class="w-3.5 h-3.5"></i><span class="truncate">${m.label}</span></span>
-        </button>
-      `).join('');
-      lucide.createIcons();
-    }
-
-    function switchTab(id) {
-      appState.activeTab = id;
-      renderSidebarNav();
-      document.getElementById('sidebar')?.classList.add('-translate-x-full');
-      renderCurrentTab();
-    }
-
-    function toggleMobileSidebar() { document.getElementById('sidebar')?.classList.toggle('-translate-x-full'); }
-    function setDeviceLayout(m) {
-      const s = document.getElementById('device-stage');
-      s.className = `flex-1 w-full device-frame-${m === 'auto' ? 'desktop' : m}`;
-      document.querySelectorAll('.device-btn').forEach(b => b.className = `device-btn px-2 py-1 rounded-lg font-semibold ${b.dataset.device === m ? 'bg-indigo-600 text-white' : 'text-slate-300'}`);
-    }
-    function updateCity(v) { appState.city = v; appState.liveCoords = { lat: cityData[v].lat, lng: cityData[v].lng, source: cityData[v].name }; renderCurrentTab(); }
-    function updateVoiceLocale(v) { appState.voiceLocale = v; updateVoiceUI(); renderCurrentTab(); }
-
-    function viewVoicePipeline() {
-      return `
-        <div class="fade-in space-y-5">
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h1 class="text-xl font-bold text-white">02. Cognitive Speech AI — 9-Stage Real-Time Console</h1>
-                <p class="text-xs text-slate-400">Dual-backend execution (Spring Boot :8080 / Flask Render API) + 22+ platform quick router</p>
-              </div>
-              <div class="flex flex-wrap gap-2 text-[11px] font-mono">
-                <label class="flex items-center gap-1.5 glass-subtle px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" ${appState.continuousMode ? 'checked' : ''} onchange="appState.continuousMode=this.checked" class="accent-cyan-400"> Continuous</label>
-                <label class="flex items-center gap-1.5 glass-subtle px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" ${!appState.isMuted ? 'checked' : ''} onchange="appState.isMuted=!this.checked; updateVoiceUI()" class="accent-cyan-400"> Voice Reply</label>
-                <label class="flex items-center gap-1.5 glass-subtle px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" ${appState.sameTabMode ? 'checked' : ''} onchange="appState.sameTabMode=this.checked" class="accent-cyan-400"> Same Tab</label>
-              </div>
+        <div class="panel-card rounded-3xl p-5 md:p-6 mb-6 text-left">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 border-b border-lineSoft/80 pb-3">
+                <div class="flex items-center gap-2.5 font-semibold text-sm">
+                    <span id="voiceStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-all duration-200"></span>
+                    <span id="voiceStatusText" class="text-slate-100">Microphone Idle</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
+                        <input id="continuousToggle" type="checkbox" class="accent-cyan-400 rounded">
+                        <span>Continuous</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
+                        <input id="ttsToggle" type="checkbox" checked class="accent-cyan-400 rounded">
+                        <span>Voice reply</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
+                        <input id="sameTabToggle" type="checkbox" class="accent-cyan-400 rounded">
+                        <span>Same tab</span>
+                    </label>
+                    <div class="flex items-center gap-1.5 bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
+                        <span class="text-[11px] text-slate-400 font-mono">Backend:</span>
+                        <span id="backendBadge" class="text-[11px] font-mono font-bold text-accentAmber">CHECKING...</span>
+                    </div>
+                </div>
             </div>
 
-            <div id="micConsoleFrame" data-state="${appState.isListening ? 'listening' : 'idle'}" class="mic-frame p-4 flex flex-wrap items-center justify-between gap-4">
-              <div class="flex items-center gap-3">
-                <button onclick="toggleVoiceListening()" class="w-14 h-14 rounded-full border-2 border-accentCyan bg-slate-950 hover:bg-slate-900 flex items-center justify-center"><i data-lucide="mic" class="w-6 h-6 text-white"></i></button>
+            <div id="micConsoleFrame" data-state="idle" class="mic-frame p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button
+                            id="btnVoiceTrigger"
+                            type="button"
+                            aria-pressed="false"
+                            aria-label="Toggle microphone recognition"
+                            class="w-14 h-14 rounded-full border-2 border-accentCyan bg-surfaceBase/95 hover:bg-surfaceElevated active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
+                        >
+                            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.08A7 7 0 0 1 5 12a1 1 0 1 1 2 0 5 5 0 0 0 10 0Z"/>
+                            </svg>
+                        </button>
+                        <div>
+                            <div id="consolePromptTitle" class="text-sm font-semibold text-white">Speak or Type Your Command...</div>
+                            <button id="btnVoiceCaption" type="button" class="text-xs font-mono text-accentCyan hover:underline cursor-pointer">
+                                <span id="voiceText">Click to Activate Voice Assistant</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="waveLeft" class="flex items-center justify-end gap-[2px] h-9 w-20 overflow-hidden" aria-hidden="true"></div>
+                        <span id="micStatePill" class="text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full bg-surfaceBase border border-lineSoft text-slate-300">IDLE</span>
+                        <div id="waveRight" class="flex items-center justify-start gap-[2px] h-9 w-20 overflow-hidden" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <div id="voiceTranscript" class="mt-3 bg-surfaceBase/90 p-3.5 rounded-xl font-mono text-xs sm:text-sm min-h-[96px] max-h-52 overflow-y-auto text-slate-200 border border-lineSoft">
+                    <span id="transcriptPlaceholder" class="text-slate-500 italic">
+                        Press the microphone for live speech recognition or submit a command below.
+                    </span>
+                </div>
+            </div>
+
+            <form id="textCommandForm" class="flex flex-col sm:flex-row gap-3">
+                <input
+                    type="text"
+                    id="textCommandInput"
+                    placeholder="Enter command (e.g., 'Open Gmail', 'Open YouTube and search for A. R. Rahman songs')..."
+                    class="flex-1 bg-surfaceBase border border-lineSoft rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accentCyan focus:ring-2 focus:ring-cyan-400/20 transition-all font-mono"
+                >
+                <button
+                    type="submit"
+                    id="btnTextSubmit"
+                    class="px-5 py-2.5 rounded-xl bg-surfaceElevated hover:bg-slate-800 text-slate-100 font-semibold text-sm border border-lineSoft transition-all cursor-pointer"
+                >
+                    Submit Text
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section id="pipeline" class="max-w-7xl mx-auto w-full px-6 py-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">Dynamic Voice Console (Stages 01–09)</h2>
+            <button id="btnResetStages" type="button" class="text-xs font-mono text-slate-400 hover:text-white cursor-pointer">Reset Stages</button>
+        </div>
+        <div id="stageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <section id="telemetry" class="max-w-7xl mx-auto w-full px-6 pb-14">
+        <div class="panel-card rounded-3xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-lineSoft/80 pb-4 mb-5">
                 <div>
-                  <div class="text-sm font-bold text-white">${appState.isListening ? 'Capturing Live Speech...' : 'Speak or Type Any Command'}</div>
-                  <div class="text-xs font-mono text-cyan-400">${appState.finalTranscript || 'e.g., "Open YouTube and search A. R. Rahman"'}</div>
+                    <h2 class="text-lg font-bold text-white">Real Execution Telemetry &amp; History</h2>
+                    <p id="lastErrorBanner" class="text-xs font-mono text-slate-400 mt-1">No errors recorded in this session.</p>
                 </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <div class="flex items-center gap-[2px] h-8">${Array(10).fill('<span class="wave-bar bg-accentCyan"></span>').join('')}</div>
-                <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">${appState.isListening ? 'LISTENING' : 'IDLE'}</span>
-                <div class="flex items-center gap-[2px] h-8">${Array(10).fill('<span class="wave-bar bg-accentViolet"></span>').join('')}</div>
-              </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+                    <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentCyan">API: <strong id="metricHttpStatus">--</strong></span>
+                    <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentEmerald">Latency: <strong id="metricLatency">--</strong></span>
+                    <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentViolet">DB Records: <strong id="metricDbCount">0</strong></span>
+                    <button id="btnRefreshHistory" type="button" class="px-3 py-1 rounded-lg bg-surfaceElevated hover:bg-slate-800 border border-lineSoft text-white cursor-pointer">Sync DB</button>
+                </div>
             </div>
 
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-bold text-white">Stages 01–09 Execution Pipeline</h2>
-              <button onclick="resetStages()" class="text-xs font-mono text-slate-400 hover:text-white">Reset Stages</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              ${appState.stages.map(s => `
-                <div id="stageCard${s.id}" class="p-3 rounded-xl glass-subtle border border-slate-700/60">
-                  <div class="flex justify-between text-[10px] font-mono"><span class="text-cyan-400 font-bold">0${s.id}</span><span id="stageStatus${s.id}" class="font-bold text-slate-400">${s.status}</span></div>
-                  <div class="text-xs font-bold text-white mt-1">${s.name}</div>
-                  <div id="stageDetail${s.id}" class="text-[11px] font-mono text-slate-400 truncate">${s.detail}</div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
+                    <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
                 </div>
-              `).join('')}
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
+                    <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
+                </div>
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
+                    <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
+                </div>
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
+                    <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
+                </div>
             </div>
-          </div>
 
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-bold text-white">Telemetry & Command History</h2>
-              <div class="flex gap-2 text-[11px] font-mono">
-                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-cyan-300">API: ${appState.lastHttpStatus}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300">Latency: ${appState.lastLatency}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-violet-300">Lang: ${appState.lastDetectedLang}</span>
-              </div>
-            </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs font-mono">
-                <thead><tr class="border-b border-slate-700 text-slate-400"><th class="py-2 pr-3">Time</th><th class="py-2 pr-3">Mode</th><th class="py-2 pr-3">Command</th><th class="py-2 pr-3">Intent</th><th class="py-2 pr-3">Status</th><th class="py-2">ms</th></tr></thead>
-                <tbody class="divide-y divide-slate-800/70">
-                  ${appState.commandHistory.length ? appState.commandHistory.slice(0, 20).map(h => `
-                    <tr><td class="py-2 pr-3">${h.time}</td><td class="py-2 pr-3">${h.mode}</td><td class="py-2 pr-3 max-w-xs truncate">${h.command}</td><td class="py-2 pr-3 text-cyan-300">${h.intent}</td><td class="py-2 pr-3 text-emerald-400">${h.status}</td><td class="py-2">${h.ms}</td></tr>
-                  `).join('') : `<tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No commands executed yet.</td></tr>`}
-                </tbody>
-              </table>
+                <table class="w-full text-left text-xs font-mono border-collapse">
+                    <thead>
+                        <tr class="border-b border-lineSoft text-slate-400">
+                            <th class="py-2 pr-3">Time</th>
+                            <th class="py-2 pr-3">Mode</th>
+                            <th class="py-2 pr-3">Command</th>
+                            <th class="py-2 pr-3">Intent</th>
+                            <th class="py-2 pr-3">Status</th>
+                            <th class="py-2">ms</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody" class="divide-y divide-lineSoft/60 text-slate-200">
+                        <tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No persisted commands loaded yet.</td></tr>
+                    </tbody>
+                </table>
             </div>
-          </div>
         </div>
-      `;
-    }
+    </section>
 
-    function renderCurrentTab() {
-      const vp = document.getElementById('main-viewport');
-      const tab = appState.activeTab;
-      if (tab === 'voice') vp.innerHTML = viewVoicePipeline();
-      else if (tab === 'dashboard') {
-        vp.innerHTML = `
-          <div class="fade-in glass-card rounded-2xl p-6 space-y-4">
-            <h1 class="text-xl font-bold text-white">01. Executive Dashboard — ${cityData[appState.city].name}</h1>
-            <p class="text-xs text-slate-400">${cityData[appState.city].weather} • Sunrise ${cityData[appState.city].sunrise} • Abhijit ${cityData[appState.city].abhijit}</p>
-            <div class="flex flex-wrap gap-2">
-              ${['Open YouTube and search A. R. Rahman', 'pay ₹450 electricity', 'is 97 prime', 'note that Review Spring Boot logs', 'directions to Bengaluru Airport'].map(c => `<button onclick="processDynamicVoiceCommand('${c}', 'QUICK')" class="px-3 py-1.5 rounded-full glass-subtle text-xs hover:bg-slate-800">${c}</button>`).join('')}
-            </div>
-            <div class="space-y-2">${appState.scheduleBlocks.map(b => `<div class="p-3 rounded-xl glass-subtle text-xs font-semibold">${b.title} <span class="text-slate-400 float-right">${b.timestamp}</span></div>`).join('')}</div>
-          </div>`;
-      } else if (tab === 'maps') {
-        vp.innerHTML = `<div class="fade-in glass-card rounded-2xl p-5 space-y-3"><h1 class="text-xl font-bold text-white">06. Smart Maps & Live GPS</h1><div id="live-map" class="w-full h-80 rounded-xl border border-slate-700 overflow-hidden"></div></div>`;
-        setTimeout(() => {
-          const map = L.map('live-map').setView([appState.liveCoords.lat, appState.liveCoords.lng], 13);
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-          L.marker([appState.liveCoords.lat, appState.liveCoords.lng]).addTo(map).bindPopup(cityData[appState.city].name).openPopup();
-        }, 50);
-      } else {
-        const mod = MODULES_18.find(m => m.id === tab);
-        vp.innerHTML = `<div class="fade-in glass-card rounded-2xl p-6 space-y-3"><h1 class="text-xl font-bold text-white">${mod.num}. ${mod.label}</h1><p class="text-xs text-slate-400">Module active and connected to the unified voice command bar & 9-stage pipeline.</p></div>`;
-      }
-      lucide.createIcons();
-    }
+    <footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
+        &copy; 2026 All Rights Reserved &mdash; Rameshkumar K
+    </footer>
 
-    function openSOSModal() { document.getElementById('sos-modal').classList.replace('hidden', 'flex'); }
-    function closeSOSModal() { document.getElementById('sos-modal').classList.replace('flex', 'hidden'); }
-    function broadcastSOSAlert() { closeSOSModal(); showToast(`SOS broadcasted at ${appState.liveCoords.lat.toFixed(4)}, ${appState.liveCoords.lng.toFixed(4)}`); }
-    function showToast(msg) {
-      const wrap = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'pointer-events-auto glass-card text-white px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-semibold fade-in';
-      el.textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
-    }
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const BACKEND_URL = "https://cognitive-speech-ai-api.onrender.com";
+            const REQUEST_TIMEOUT_MS = 60000;
+            const STORAGE_LANG_KEY = "cognitive_speech_lang";
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initSpeech();
-      renderSidebarNav();
-      renderCurrentTab();
-      checkBackends();
-    });
-  </script>
+            const LANG_CONFIG = {
+                en: { htmlLang: "en", bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
+                ta: { htmlLang: "ta", bcp47: "ta-IN", voiceIdle: "மைக்ரோஃபோன் தயார்", voiceActive: "குரல் பதிவு நடக்கிறது...", prompt: "உங்கள் கட்டளையைப் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்...", btnStart: "குரல் உதவியாளரை இயக்க கிளிக் செய்யவும்", btnStop: "பதிவை நிறுத்த கிளிக் செய்யவும்" },
+                hi: { htmlLang: "hi", bcp47: "hi-IN", voiceIdle: "माइक्रोफ़ोन तैयार", voiceActive: "आवाज़ रिकॉर्ड हो रही है...", prompt: "अपना कमांड बोलें या टाइप करें...", btnStart: "वॉइस असिस्टेंट सक्रिय करने के लिए क्लिक करें", btnStop: "रोकने के लिए क्लिक करें" },
+                kn: { htmlLang: "kn", bcp47: "kn-IN", voiceIdle: "ಮೈಕ್ರೊಫೋನ್ ಸಿದ್ಧ", voiceActive: "ಧ್ವನಿ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ...", prompt: "ನಿಮ್ಮ ಆಜ್ಞೆಯನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ...", btnStart: "ವಾಯ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ", btnStop: "ನಿಲ್ಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ" },
+                te: { htmlLang: "te", bcp47: "te-IN", voiceIdle: "మైక్రోఫోన్ సిద్ధంగా ఉంది", voiceActive: "వాయిస్ రికార్డింగ్...", prompt: "మీ ఆదేశాన్ని మాట్లాడండి లేదా టైప్ చేయండి...", btnStart: "వాయిస్ అసిస్టెంట్‌ను ఆన్ చేయడానికి క్లిక్ చేయండి", btnStop: "ఆపడానికి క్లిక్ చేయండి" },
+                ml: { htmlLang: "ml", bcp47: "ml-IN", voiceIdle: "മൈക്രോഫോൺ സജ്ജം", voiceActive: "ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു...", prompt: "നിങ്ങളുടെ കമാൻഡ് പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക...", btnStart: "വോയ്‌സ് അസിസ്റ്റന്റ് സജീവമാക്കാൻ ക്ലിക്ക് ചെയ്യുക", btnStop: "നിർത്താൻ ക്ലിക്ക് ചെയ്യുക" },
+                bn: { htmlLang: "bn", bcp47: "bn-IN", voiceIdle: "মাইক্রোফোন প্রস্তুত", voiceActive: "কণ্ঠস্বর রেকর্ড হচ্ছে...", prompt: "আপনার কমান্ড বলুন বা টাইপ করুন...", btnStart: "ভয়েস অ্যাসিস্ট্যান্ট চালু করতে ক্লিক করুন", btnStop: "বন্ধ করতে ক্লিক করুন" },
+                mr: { htmlLang: "mr", bcp47: "mr-IN", voiceIdle: "मायक्रोफोन सज्ज", voiceActive: "आवाज रेकॉर्ड होत आहे...", prompt: "तुमचा कमांड बोला किंवा टाइप करा...", btnStart: "व्हॉइस असिस्टंट सुरू करण्यासाठी क्लिक करा", btnStop: "थांबवण्यासाठी क्लिक करा" },
+                gu: { htmlLang: "gu", bcp47: "gu-IN", voiceIdle: "માઇક્રોફોન તૈયાર", voiceActive: "અવાજ રેકોર્ડ થઈ રહ્યો છે...", prompt: "તમારો આદેશ બોલો અથવા ટાઇપ કરો...", btnStart: "વૉઇસ આસિસ્ટન્ટ સક્રિય કરવા ક્લિક કરો", btnStop: "બંધ કરવા ક્લિક કરો" },
+                pa: { htmlLang: "pa", bcp47: "pa-IN", voiceIdle: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤਿਆਰ", voiceActive: "ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ...", prompt: "ਆਪਣੀ ਕਮਾਂਡ ਬੋਲੋ ਜਾਂ ਟਾਈਪ ਕਰੋ...", btnStart: "ਵੌਇਸ ਅਸਿਸਟੈਂਟ ਚਾਲੂ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ", btnStop: "ਰੋਕਣ ਲਈ ਕਲਿੱਕ ਕਰੋ" },
+                or: { htmlLang: "or", bcp47: "or-IN", voiceIdle: "ମାଇକ୍ରୋଫୋନ୍ ପ୍ରସ୍ତୁତ", voiceActive: "ଭଏସ୍ ରେକର୍ଡ ହେଉଛି...", prompt: "ଆପଣଙ୍କ କମାଣ୍ଡ କୁହନ୍ତୁ କିମ୍ବା ଲେଖନ୍ତୁ...", btnStart: "ଭଏସ୍ ଆସିଷ୍ଟାଣ୍ଟ୍ ସକ୍ରିୟ କରନ୍ତୁ", btnStop: "ବନ୍ଦ କରନ୍ତୁ" }
+            };
+
+            const LOCALES = LANG_CONFIG;
+
+            const I18N = {
+                en: {
+                    pageTitle: "Cognitive Speech AI — Real-Time Voice Console",
+                    backendChecking: "CHECKING...",
+                    backendOnline: "ONLINE",
+                    backendError: "ERROR",
+                    noError: "No errors recorded in this session.",
+                    noHistory: "No persisted commands loaded yet.",
+                    pillIdle: "IDLE",
+                    pillListening: "LISTENING",
+                    pillProcessing: "PROCESSING",
+                    pillSuccess: "DONE",
+                    pillError: "ERROR",
+                    pillUnsupported: "UNSUPPORTED",
+                    pillCancelled: "CANCELLED",
+                    stageInactive: "IDLE",
+                    stageAwaiting: "Awaiting execution",
+                    inputLabel: "INPUT",
+                    intentLabel: "INTENT",
+                    statusLabel: "STATUS",
+                    actionLabel: "ACTION",
+                    openTarget: "Open Target",
+                    errNotAllowed: "Microphone permission was denied.",
+                    errAudioCapture: "No microphone device was found.",
+                    errNoSpeech: "No speech detected.",
+                    errNetwork: "Speech recognition network error.",
+                    errLanguage: "Selected language is not supported by speech engine.",
+                    errUnsupported: "Web Speech API is not supported in this browser.",
+                    errInsecure: "Microphone requires HTTPS or localhost.",
+                    errPopup: "Popup blocked; use the link below to open.",
+                    stageNames: [
+                        "Live Audio Capture", "Speech-to-Text Engine", "Language Detection",
+                        "Intent Recognition", "Entity & Keyword Extraction", "Dynamic Module Selection",
+                        "Backend / API Execution", "Result Retrieval", "AI Voice Response"
+                    ]
+                }
+            };
+
+            const t = (key, lang = currentLang) => {
+                const pack = I18N[lang] || I18N.en;
+                if (pack && key in pack) return pack[key];
+                if (key in I18N.en) return I18N.en[key];
+                const cfg = LANG_CONFIG[lang] || LANG_CONFIG.en;
+                if (cfg && key in cfg) return cfg[key];
+                return key;
+            };
+
+            const PLATFORMS = [
+                {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "https://www.amazon.in/", "search": "/s?k="},
+                {"name": "flipkart", "aliases": ["flipkart shopping"], "base": "https://www.flipkart.com/", "search": "/search?q="},
+                {"name": "myntra", "aliases": ["fashion", "clothes", "clothing"], "base": "https://www.myntra.com/", "search": "/"},
+                {"name": "meesho", "aliases": [], "base": "https://www.meesho.com/", "search": "/search?q="},
+                {"name": "ajio", "aliases": ["fashion shopping"], "base": "https://www.ajio.com/", "search": "/search/?text="},
+                {"name": "nykaa", "aliases": ["beauty", "cosmetics"], "base": "https://www.nykaa.com/", "search": "/search/result/?q="},
+                {"name": "ebay", "aliases": [], "base": "https://www.ebay.com/", "search": "/sch/i.html?_nkw="},
+                {"name": "walmart", "aliases": [], "base": "https://www.walmart.com/", "search": "/search?q="},
+                {"name": "aliexpress", "aliases": [], "base": "https://www.aliexpress.com/", "search": "/w/wholesale-"},
+                {"name": "etsy", "aliases": [], "base": "https://www.etsy.com/", "search": "/search?q="},
+                {"name": "play store", "aliases": ["google play store", "google play", "playstore"], "base": "https://play.google.com/store", "search": "/search?q="},
+                {"name": "zomato", "aliases": ["food", "restaurants", "biryani"], "base": "https://www.zomato.com/", "search": "/india?q="},
+                {"name": "swiggy", "aliases": [], "base": "https://www.swiggy.com/", "search": "/search?query="},
+                {"name": "blinkit", "aliases": ["instant grocery", "grocery delivery"], "base": "https://blinkit.com/", "search": "/s/?q="},
+                {"name": "zepto", "aliases": [], "base": "https://www.zeptonow.com/", "search": "/search?query="},
+                {"name": "bigbasket", "aliases": [], "base": "https://www.bigbasket.com/", "search": "/ps/?q="},
+                {"name": "ubereats", "aliases": [], "base": "https://www.ubereats.com/", "search": "/search?q="},
+                {"name": "doordash", "aliases": [], "base": "https://www.doordash.com/", "search": "/search/store/"},
+                {"name": "gmail", "aliases": ["google mail", "email", "mail", "inbox"], "base": "https://mail.google.com/mail/u/0/", "search": "#search/"},
+                {"name": "outlook", "aliases": ["microsoft mail"], "base": "https://outlook.live.com/", "search": "/mail/0/search/"},
+                {"name": "yahoo_mail", "aliases": ["yahoo mail"], "base": "https://mail.yahoo.com/", "search": "/d/search/keyword="},
+                {"name": "facebook", "aliases": ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್"], "base": "https://www.facebook.com/", "search": "/search/top/?q="},
+                {"name": "instagram", "aliases": ["insta"], "base": "https://www.instagram.com/", "search": "/explore/search/keyword/?q="},
+                {"name": "whatsapp", "aliases": ["whatsapp web", "message", "chat"], "base": "https://web.whatsapp.com/", "search": ""},
+                {"name": "telegram", "aliases": [], "base": "https://web.telegram.org/", "search": ""},
+                {"name": "messenger", "aliases": [], "base": "https://www.messenger.com/", "search": ""},
+                {"name": "x", "aliases": ["twitter"], "base": "https://x.com/", "search": "/search?q="},
+                {"name": "threads", "aliases": [], "base": "https://www.threads.com/", "search": "/search?q="},
+                {"name": "pinterest", "aliases": [], "base": "https://www.pinterest.com/", "search": "/search/pins/?q="},
+                {"name": "snapchat", "aliases": [], "base": "https://www.snapchat.com/", "search": ""},
+                {"name": "youtube", "aliases": ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], "base": "https://www.youtube.com/", "search": "/results?search_query="},
+                {"name": "youtube tv", "aliases": ["youtube television", "youtube live tv"], "base": "https://tv.youtube.com/", "search": ""},
+                {"name": "spotify", "aliases": [], "base": "https://open.spotify.com/", "search": "/search/"},
+                {"name": "netflix", "aliases": [], "base": "https://www.netflix.com/", "search": "/search?q="},
+                {"name": "prime_video", "aliases": ["prime video"], "base": "https://www.primevideo.com/", "search": "/search/ref=atv_nb_sr?phrase="},
+                {"name": "hotstar", "aliases": ["jiohotstar"], "base": "https://www.hotstar.com/", "search": "/in/search?q="},
+                {"name": "apple_music", "aliases": ["apple music"], "base": "https://music.apple.com/", "search": "/search?term="},
+                {"name": "soundcloud", "aliases": [], "base": "https://soundcloud.com/", "search": "/search?q="},
+                {"name": "twitch", "aliases": [], "base": "https://www.twitch.tv/", "search": "/search?term="},
+                {"name": "google", "aliases": ["google search", "web search"], "base": "https://www.google.com/", "search": "/search?q="},
+                {"name": "bing", "aliases": [], "base": "https://www.bing.com/", "search": "/search?q="},
+                {"name": "duckduckgo", "aliases": [], "base": "https://duckduckgo.com/", "search": "/?q="},
+                {"name": "news", "aliases": ["google news", "world news", "global news", "breaking news", "latest news", "current affairs"], "base": "https://news.google.com/", "search": "/search?q="},
+                {"name": "wikipedia", "aliases": ["wiki"], "base": "https://en.wikipedia.org/", "search": "/wiki/Special:Search?search="},
+                {"name": "reddit", "aliases": [], "base": "https://www.reddit.com/", "search": "/search/?q="},
+                {"name": "quora", "aliases": [], "base": "https://www.quora.com/", "search": "/search?q="},
+                {"name": "github", "aliases": [], "base": "https://github.com/", "search": "/search?q="},
+                {"name": "stackoverflow", "aliases": ["stack overflow"], "base": "https://stackoverflow.com/", "search": "/search?q="},
+                {"name": "gitlab", "aliases": [], "base": "https://gitlab.com/", "search": "/search?search="},
+                {"name": "bitbucket", "aliases": [], "base": "https://bitbucket.org/", "search": "/repo/all?name="},
+                {"name": "huggingface", "aliases": [], "base": "https://huggingface.co/", "search": "/search/full-text?q="},
+                {"name": "kaggle", "aliases": [], "base": "https://www.kaggle.com/", "search": "/search?q="},
+                {"name": "openai", "aliases": ["chatgpt", "ai assistant"], "base": "https://platform.openai.com/", "search": ""},
+                {"name": "claude", "aliases": [], "base": "https://claude.ai/", "search": ""},
+                {"name": "gemini", "aliases": [], "base": "https://gemini.google.com/", "search": ""},
+                {"name": "linkedin", "aliases": [], "base": "https://www.linkedin.com/", "search": "/search/results/all/?keywords="},
+                {"name": "microsoft_teams", "aliases": ["microsoft teams", "teams"], "base": "https://teams.microsoft.com/", "search": ""},
+                {"name": "slack", "aliases": [], "base": "https://slack.com/", "search": ""},
+                {"name": "notion", "aliases": [], "base": "https://www.notion.so/", "search": ""},
+                {"name": "trello", "aliases": [], "base": "https://trello.com/", "search": "/search?q="},
+                {"name": "asana", "aliases": [], "base": "https://app.asana.com/", "search": ""},
+                {"name": "google maps", "aliases": ["maps", "navigation"], "base": "https://www.google.com/maps", "search": "/search/"},
+                {"name": "google drive", "aliases": ["drive"], "base": "https://drive.google.com/drive/u/0/", "search": "/drive/search?q="},
+                {"name": "google calendar", "aliases": ["calendar", "schedule"], "base": "https://calendar.google.com/calendar/u/0/r", "search": "/calendar/u/0/r/search?q="},
+                {"name": "google meet", "aliases": ["meet"], "base": "https://meet.google.com/", "search": ""},
+                {"name": "google photos", "aliases": ["photos"], "base": "https://photos.google.com/", "search": ""},
+                {"name": "google docs", "aliases": ["docs"], "base": "https://docs.google.com/document/u/0/", "search": ""},
+                {"name": "google sheets", "aliases": ["sheets"], "base": "https://sheets.google.com/", "search": ""},
+                {"name": "dropbox", "aliases": [], "base": "https://www.dropbox.com/", "search": "/home"},
+                {"name": "redbus", "aliases": ["bus", "bus booking"], "base": "https://www.redbus.in/", "search": ""},
+                {"name": "irctc", "aliases": ["train", "railway"], "base": "https://www.irctc.co.in/", "search": "/nget/train-search"},
+                {"name": "makemytrip", "aliases": ["flight booking", "hotel booking"], "base": "https://www.makemytrip.com/", "search": ""},
+                {"name": "goibibo", "aliases": [], "base": "https://www.goibibo.com/", "search": ""},
+                {"name": "booking", "aliases": ["booking.com"], "base": "https://www.booking.com/", "search": "/searchresults.html?ss="},
+                {"name": "airbnb", "aliases": [], "base": "https://www.airbnb.com/", "search": "/s/"},
+                {"name": "rapido", "aliases": ["bike taxi", "auto ride", "rapido bike", "ராபிடோ", "रैपिडो", "ರಾಪಿಡೊ"], "base": "https://www.rapido.bike/", "search": ""},
+                {"name": "uber", "aliases": ["cab", "taxi"], "base": "https://www.uber.com/", "search": ""},
+                {"name": "ola", "aliases": [], "base": "https://www.olacabs.com/", "search": ""},
+                {"name": "skyscanner", "aliases": [], "base": "https://www.skyscanner.co.in/", "search": "/transport/flights/"},
+                {"name": "tripadvisor", "aliases": [], "base": "https://www.tripadvisor.com/", "search": "/Search?q="},
+                {"name": "sbi", "aliases": ["state bank of india"], "base": "https://www.onlinesbi.sbi/", "search": ""},
+                {"name": "hdfc", "aliases": [], "base": "https://www.hdfcbank.com/", "search": ""},
+                {"name": "icici", "aliases": [], "base": "https://www.icicibank.com/", "search": ""},
+                {"name": "axis", "aliases": [], "base": "https://www.axisbank.com/", "search": ""},
+                {"name": "phonepe", "aliases": [], "base": "https://www.phonepe.com/", "search": ""},
+                {"name": "paytm", "aliases": [], "base": "https://paytm.com/", "search": ""},
+                {"name": "razorpay", "aliases": [], "base": "https://razorpay.com/", "search": ""},
+                {"name": "practo", "aliases": ["doctor", "hospital"], "base": "https://www.practo.com/", "search": "/search"},
+                {"name": "apollo", "aliases": ["apollo healthcare"], "base": "https://www.apollo247.com/", "search": ""},
+                {"name": "tata_1mg", "aliases": ["tata 1mg", "medicine", "pharmacy"], "base": "https://www.1mg.com/", "search": "/search/all?name="},
+                {"name": "pharmeasy", "aliases": [], "base": "https://pharmeasy.in/", "search": "/search/all?name="},
+                {"name": "netmeds", "aliases": [], "base": "https://www.netmeds.com/", "search": "/catalogsearch/result?q="},
+                {"name": "webmd", "aliases": [], "base": "https://www.webmd.com/", "search": "/search/search_results/default.aspx?query="},
+                {"name": "coursera", "aliases": [], "base": "https://www.coursera.org/", "search": "/search?query="},
+                {"name": "udemy", "aliases": [], "base": "https://www.udemy.com/", "search": "/courses/search/?q="},
+                {"name": "edx", "aliases": [], "base": "https://www.edx.org/", "search": "/search?q="},
+                {"name": "w3schools", "aliases": [], "base": "https://www.w3schools.com/", "search": ""},
+                {"name": "geeksforgeeks", "aliases": [], "base": "https://www.geeksforgeeks.org/", "search": "/?s="},
+                {"name": "weather", "aliases": ["forecast", "temperature"], "base": "https://weather.com/", "search": "/weather/today/l/"},
+                {"name": "timeanddate", "aliases": ["world time", "timezone"], "base": "https://www.timeanddate.com/", "search": "/worldclock/"},
+                {"name": "uidai", "aliases": ["id verification"], "base": "https://uidai.gov.in/", "search": ""},
+                {"name": "digilocker", "aliases": [], "base": "https://www.digilocker.gov.in/", "search": ""},
+                {"name": "incometax", "aliases": ["income tax", "itr"], "base": "https://www.incometax.gov.in/", "search": "/iec/foportal/"},
+                {"name": "passport", "aliases": ["passport seva"], "base": "https://www.passportindia.gov.in/", "search": ""},
+                {"name": "parivahan", "aliases": ["driving licence", "vehicle registration"], "base": "https://parivahan.gov.in/", "search": ""},
+                {"name": "google_home", "aliases": ["google home", "smart home"], "base": "https://home.google.com/", "search": ""},
+                {"name": "home_assistant", "aliases": ["home assistant"], "base": "https://www.home-assistant.io/", "search": ""},
+                {"name": "aws", "aliases": ["amazon cloud"], "base": "https://aws.amazon.com/", "search": "/search/"},
+                {"name": "azure", "aliases": [], "base": "https://azure.microsoft.com/", "search": ""},
+                {"name": "google_cloud", "aliases": ["google cloud"], "base": "https://cloud.google.com/", "search": ""},
+            ];
+
+            const NEARBY_MAP = [
+                { keys: ["school", "schools", "பள்ளி", "स्कूल", "ಶಾಲೆ", "పాఠశాల", "സ്കൂൾ", "શાળા", "স্কুল", "ସ୍କୁଲ"], q: "schools" },
+                { keys: ["college", "colleges", "university", "கல்லூரி", "कॉलेज", "ಕಾಲೇಜು", "కళాశాల", "കോളേജ്", "કોલેજ", "କଲେଜ"], q: "colleges" },
+                { keys: ["hospital", "hospitals", "clinic", "மருத்துவமனை", "अस्पताल", "ಆಸ್ಪತ್ರೆ", "ఆసుపత్రి", "ആശുപത്രി", "હોસ્પિટલ", "হাসপাতাল", "ଡାକ୍ତରଖାନା"], q: "hospitals" },
+                { keys: ["medical", "pharmacy", "chemist", "medicine", "மருந்தகம்", "मेडिकल", "ಮೆಡಿಕಲ್", "మెడికల్", "മെഡിക്കൽ", "મેડિકલ"], q: "medical shops pharmacy" },
+                { keys: ["grocery", "groceries", "supermarket", "kirana", "மளிகை", "किराना", "ಕಿರಾಣಿ", "కిరాణా", "പലചരക്ക്", "કરિયાણા"], q: "grocery shops" },
+                { keys: ["vegetable", "vegetables", "sabzi", "mandi", "காய்கறி", "सब्जी", "ತರಕಾರಿ", "కూరగాయలు", "പച്ചക്കറി", "શાકભાજી"], q: "vegetable markets" }
+            ];
+
+            const savedLang = (() => {
+                try {
+                    const v = localStorage.getItem(STORAGE_LANG_KEY);
+                    return v && LOCALES[v] ? v : "en";
+                } catch {
+                    return "en";
+                }
+            })();
+
+            let currentLang = savedLang;
+            let backendBadgeState = "checking";
+            let lastErrorKey = "noError";
+            let lastErrorCustom = "";
+            let isListening = false;
+            let manualStopRequested = false;
+            let recognition = null;
+            let lastHandledResultIndex = -1;
+            let lastContext = { platform: null, query: null, area: null };
+            let currentArea = null;
+            let currentCoords = null;
+            let sessionHistory = [];
+            let waveTimer = null;
+
+            const langSelect = document.getElementById("langSelect");
+            const backendBadge = document.getElementById("backendBadge");
+            const sameTabToggle = document.getElementById("sameTabToggle");
+            const continuousToggle = document.getElementById("continuousToggle");
+            const ttsToggle = document.getElementById("ttsToggle");
+            const voiceTranscript = document.getElementById("voiceTranscript");
+            const voiceStatusText = document.getElementById("voiceStatusText");
+            const voiceStatusDot = document.getElementById("voiceStatusDot");
+            const micConsoleFrame = document.getElementById("micConsoleFrame");
+            const micStatePill = document.getElementById("micStatePill");
+            const btnVoiceTrigger = document.getElementById("btnVoiceTrigger");
+            const btnVoiceCaption = document.getElementById("btnVoiceCaption");
+            const voiceText = document.getElementById("voiceText");
+            const consolePromptTitle = document.getElementById("consolePromptTitle");
+            const stageGrid = document.getElementById("stageGrid");
+
+            const buildStageCards = () => {
+                stageGrid.innerHTML = "";
+                const names = t("stageNames");
+                for (let i = 1; i <= 9; i++) {
+                    const card = document.createElement("div");
+                    card.id = `stageCard${i}`;
+                    card.className = "panel-card p-3.5 rounded-2xl border border-lineSoft/70 flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono font-bold text-accentCyan">${String(i).padStart(2, "0")}</span>
+                            <span id="stageStatus${i}" class="text-[10px] font-mono text-slate-500"></span>
+                        </div>
+                        <div id="stageTitle${i}" class="text-xs font-bold text-white mt-1.5">${names[i - 1] || ""}</div>
+                        <div id="stageDetail${i}" class="text-[11px] font-mono text-slate-400 mt-1 truncate"></div>
+                    `;
+                    stageGrid.appendChild(card);
+                }
+            };
+
+            const setStage = (id, status, detail = "", state = "active") => {
+                const statusEl = document.getElementById(`stageStatus${id}`);
+                const detailEl = document.getElementById(`stageDetail${id}`);
+                const cardEl = document.getElementById(`stageCard${id}`);
+                if (!statusEl || !detailEl || !cardEl) return;
+                statusEl.textContent = status;
+                detailEl.textContent = detail || status;
+                const colorMap = {
+                    inactive: "text-slate-500",
+                    active: "text-accentAmber",
+                    done: "text-accentEmerald",
+                    error: "text-accentRose"
+                };
+                statusEl.className = `text-[10px] font-mono font-bold ${colorMap[state] || "text-slate-400"}`;
+                cardEl.classList.toggle("border-accentCyan/50", state === "active");
+                cardEl.classList.toggle("border-accentEmerald/40", state === "done");
+                cardEl.classList.toggle("border-accentRose/60", state === "error");
+            };
+
+            const resetStages = () => {
+                const names = t("stageNames");
+                for (let i = 1; i <= 9; i++) {
+                    const titleEl = document.getElementById(`stageTitle${i}`);
+                    if (titleEl) titleEl.textContent = names[i - 1] || "";
+                    setStage(i, t("stageInactive"), t("stageAwaiting"), "inactive");
+                }
+            };
+
+            const setMicState = (state, pillKey) => {
+                micConsoleFrame.dataset.state = state;
+                micStatePill.textContent = t(pillKey);
+            };
+
+            const buildWaveBars = (containerId, colorClass) => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = "";
+                for (let i = 0; i < 12; i++) {
+                    const bar = document.createElement("span");
+                    bar.className = `wave-bar ${colorClass}`;
+                    bar.style.height = "6px";
+                    bar.style.opacity = "0.35";
+                    container.appendChild(bar);
+                }
+            };
+
+            const startWaveFeedback = () => {
+                stopWaveFeedback();
+                const bars = Array.from(document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar"));
+                let phase = 0;
+                waveTimer = setInterval(() => {
+                    phase += 0.45;
+                    bars.forEach((bar, i) => {
+                        const h = Math.max(5, Math.round((0.5 + 0.5 * Math.sin(phase + i * 0.65)) * 30));
+                        bar.style.height = `${h}px`;
+                        bar.style.opacity = "0.9";
+                    });
+                }, 90);
+            };
+
+            const stopWaveFeedback = () => {
+                if (waveTimer) {
+                    clearInterval(waveTimer);
+                    waveTimer = null;
+                }
+                document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar").forEach((bar) => {
+                    bar.style.height = "6px";
+                    bar.style.opacity = "0.35";
+                });
+            };
+
+            const renderErrorBanner = () => {
+                const el = document.getElementById("lastErrorBanner");
+                if (!el) return;
+                const isError = Boolean(lastErrorCustom) || lastErrorKey !== "noError";
+                el.textContent = lastErrorCustom || t(lastErrorKey);
+                el.className = isError ? "text-xs font-mono text-accentRose mt-1" : "text-xs font-mono text-slate-400 mt-1";
+            };
+
+            const setErrorKey = (key, custom = "") => {
+                lastErrorKey = key;
+                lastErrorCustom = custom;
+                renderErrorBanner();
+            };
+
+            const renderBackendBadge = () => {
+                const map = {
+                    online: ["backendOnline", "text-accentEmerald"],
+                    error: ["backendError", "text-accentRose"],
+                    checking: ["backendChecking", "text-accentAmber"]
+                };
+                const [key, cls] = map[backendBadgeState] || map.checking;
+                backendBadge.textContent = t(key);
+                backendBadge.className = `text-[11px] font-mono font-bold ${cls}`;
+            };
+
+            const applyStaticTranslations = () => {
+                const loc = LOCALES[currentLang] || LOCALES.en;
+                document.documentElement.lang = loc.htmlLang;
+                document.title = t("pageTitle");
+
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n");
+                    if (key) el.textContent = t(key);
+                });
+                document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n-placeholder");
+                    if (key) el.setAttribute("placeholder", t(key));
+                });
+                document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n-aria");
+                    if (key) el.setAttribute("aria-label", t(key));
+                });
+
+                voiceStatusText.textContent = isListening ? t("voiceActive") : t("voiceIdle");
+                voiceText.textContent = isListening ? t("btnStop") : t("btnStart");
+                consolePromptTitle.textContent = t("prompt");
+                btnVoiceTrigger?.setAttribute("aria-pressed", String(isListening));
+                renderBackendBadge();
+                renderErrorBanner();
+                resetStages();
+            };
+
+            const isSafeHttpUrl = (url) => {
+                try {
+                    const u = new URL(url);
+                    return u.protocol === "https:" || u.protocol === "http:";
+                } catch {
+                    return false;
+                }
+            };
+
+            const detectScriptLanguage = (text, fallbackLang) => {
+                if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+                if (/[\u0C80-\u0CFF]/.test(text)) return "kn";
+                if (/[\u0C00-\u0C7F]/.test(text)) return "te";
+                if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
+                if (/[\u0980-\u09FF]/.test(text)) return "bn";
+                if (/[\u0A80-\u0AFF]/.test(text)) return "gu";
+                if (/[\u0A00-\u0A7F]/.test(text)) return "pa";
+                if (/[\u0B00-\u0B7F]/.test(text)) return "or";
+                if (/[\u0900-\u097F]/.test(text)) return fallbackLang === "mr" ? "mr" : "hi";
+                return fallbackLang || "en";
+            };
+
+            const normalizeAndTokenize = (raw) => {
+                const normalized = String(raw || "").toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ").trim();
+                const tokens = normalized ? normalized.split(" ") : [];
+                return { normalized, tokens };
+            };
+
+            const buildSearchUrl = (route, query) => {
+                const base = route.base.replace(/\/$/, "");
+                const search = route.search || "";
+                if (!query || !search) return route.base;
+                const encoded = route.name === "gmail"
+                    ? encodeURIComponent(query)
+                    : encodeURIComponent(query).replace(/%20/g, "+");
+                const sep = search.startsWith("#") || search.startsWith("/") ? "" : "/";
+                return `${base}${sep}${search}${encoded}`;
+            };
+
+            const resolveNearbyLocation = (rawCommand) => {
+                const text = String(rawCommand || "").trim();
+                const lower = text.toLowerCase();
+                const hasCue = /(nearby|near me|around me|அருகிலுள்ள|पास|ಹತ್ತಿರ|దగ్గరలో|സമീപത്ത്|નજીક|কাছাকাছি|ନିକଟ)/i.test(lower)
+                    || /\b(?:in|at|near|around)\s+\S+/i.test(lower);
+                if (!hasCue) return null;
+
+                const locMatch = text.match(/(?:^|\s)(?:in|at|near|around)\s+([^\n,?.!]{2,50})$/i);
+                const explicitArea = locMatch ? locMatch[1].replace(/\b(please|now|today)\b/gi, "").trim() : "";
+                const area = explicitArea || currentArea || lastContext.area;
+                if (!area) return null;
+
+                for (const item of NEARBY_MAP) {
+                    if (item.keys.some((k) => lower.includes(k.toLowerCase()))) {
+                        const coordsSuffix = !explicitArea && currentCoords ? `/@${currentCoords.lat},${currentCoords.lon},14z` : "";
+                        return {
+                            status: "success",
+                            intent: "NEARBY_PLACES",
+                            platform: "google maps",
+                            query: `${item.q} near ${area}`,
+                            action: `Finding ${item.q} near ${area}`,
+                            url: `https://www.google.com/maps/search/${encodeURIComponent(`${item.q} near ${area}`)}${coordsSuffix}`
+                        };
+                    }
+                }
+                return null;
+            };
+
+            const resolveClientCommand = (rawCommand, normalized) => {
+                const original = String(rawCommand || "").trim();
+                if (!original) return null;
+
+                const followUpMatch = normalized.match(/^(?:search|find|play|look up)\s+(?:for\s+)?(.+)$/i);
+                if (followUpMatch && lastContext.platform && !/\b(gmail|youtube|amazon|flipkart|google|github|whatsapp|maps)\b/i.test(normalized)) {
+                    const route = PLATFORMS.find((p) => p.name === lastContext.platform);
+                    if (route && route.search && route.search !== "/") {
+                        const q = followUpMatch[1].trim();
+                        return {
+                            status: "success",
+                            intent: `SEARCH_${route.name.toUpperCase()}`,
+                            platform: route.name,
+                            query: q,
+                            action: `Searching ${route.name} for "${q}"`,
+                            url: buildSearchUrl(route, q)
+                        };
+                    }
+                }
+
+                const nearby = resolveNearbyLocation(original);
+                if (nearby) return nearby;
+
+                const urlMatch = original.match(/https?:\/\/\S+/i);
+                if (urlMatch) {
+                    const u = urlMatch[0].replace(/[.,!?]+$/, "");
+                    if (isSafeHttpUrl(u)) return { status: "success", intent: "DIRECT_URL", platform: "url", query: "", action: `Opening ${u}`, url: u };
+                }
+
+                const routes = PLATFORMS
+                    .flatMap((route) => [route.name, ...(route.aliases || [])].map((label) => ({ label, route })))
+                    .sort((a, b) => b.label.length - a.label.length);
+
+                for (const { label, route } of routes) {
+                    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    const isAscii = /^[a-z0-9._\s-]+$/i.test(label);
+                    const pattern = isAscii ? new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i") : new RegExp(escaped, "i");
+                    const match = normalized.match(pattern);
+                    if (!match) continue;
+
+                    const remainder = normalized
+                        .replace(match[0], " ")
+                        .replace(/^(please|open|launch|start|go to|navigate to|visit|show|search|find|play|look up)\s+/i, "")
+                        .replace(/\b(and|please|my|the|website|webpage|application|app|account|on|for)\b/gi, " ")
+                        .replace(/\s+/g, " ")
+                        .trim();
+
+                    const canSearch = Boolean(remainder && route.search && route.search !== "/");
+                    return {
+                        status: "success",
+                        intent: canSearch ? `SEARCH_${route.name.toUpperCase()}` : `OPEN_${route.name.toUpperCase()}`,
+                        platform: route.name,
+                        query: canSearch ? remainder : "",
+                        action: canSearch ? `Opening ${route.name} and searching for "${remainder}"` : `Opening ${route.name}`,
+                        url: canSearch ? buildSearchUrl(route, remainder) : route.base
+                    };
+                }
+
+                return {
+                    status: "success",
+                    intent: "GLOBAL_WEB_SEARCH",
+                    platform: "google",
+                    query: original,
+                    action: `Searching Google for "${original}"`,
+                    url: `https://www.google.com/search?q=${encodeURIComponent(original)}`
+                };
+            };
+
+            const renderHistoryTable = (items) => {
+                const tbody = document.getElementById("historyTableBody");
+                const countEl = document.getElementById("metricDbCount");
+                if (!tbody) return;
+                if (countEl) countEl.textContent = String(items.length);
+                if (!items.length) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500 italic">${t("noHistory")}</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = "";
+                items.slice(0, 25).forEach((row) => {
+                    const tr = document.createElement("tr");
+                    const timeStr = row.created_at ? new Date(row.created_at).toLocaleTimeString() : "--";
+                    const cells = [timeStr, row.mode || "--", row.raw_command || "--", row.intent || "--", row.status || "--", row.duration_ms != null ? String(row.duration_ms) : "--"];
+                    cells.forEach((val, idx) => {
+                        const td = document.createElement("td");
+                        td.className = idx === 2 ? "py-2 pr-3 max-w-xs truncate" : "py-2 pr-3";
+                        if (idx === 4) {
+                            td.className = val === "EXECUTED" || val === "SUCCESS" ? "py-2 pr-3 text-accentEmerald font-bold" : "py-2 pr-3 text-accentRose font-bold";
+                        }
+                        td.textContent = val;
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+            };
+
+            const syncHistoryFromBackend = async () => {
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/history?limit=25`);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const items = Array.isArray(data.items) ? data.items : [];
+                    sessionHistory = items;
+                    renderHistoryTable(items);
+                } catch (err) {
+                    renderHistoryTable(sessionHistory);
+                    setErrorKey("backendError", `History sync failed (${err.message})`);
+                }
+            };
+
+            const checkHealth = async () => {
+                backendBadgeState = "checking";
+                renderBackendBadge();
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/health`, { signal: controller.signal });
+                    clearTimeout(timer);
+                    document.getElementById("metricHttpStatus").textContent = String(res.status);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    backendBadgeState = "online";
+                    renderBackendBadge();
+                    await syncHistoryFromBackend();
+                } catch (err) {
+                    clearTimeout(timer);
+                    document.getElementById("metricHttpStatus").textContent = "ERR";
+                    backendBadgeState = "error";
+                    renderBackendBadge();
+                    setErrorKey("backendError", err.message);
+                }
+            };
+
+            const pickBestVoice = (bcp47) => {
+                if (!("speechSynthesis" in window)) return null;
+                const voices = window.speechSynthesis.getVoices() || [];
+                const exact = voices.find((v) => v.lang && v.lang.toLowerCase() === bcp47.toLowerCase());
+                if (exact) return exact;
+                const prefix = bcp47.split("-")[0].toLowerCase();
+                return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+            };
+
+            const speakReply = (text, langCode) => {
+                if (!ttsToggle?.checked || !("speechSynthesis" in window) || !text) {
+                    setStage(9, t("stageInactive"), "TTS disabled", "inactive");
+                    return;
+                }
+                const targetLang = LOCALES[langCode] ? langCode : currentLang;
+                const bcp47 = (LOCALES[targetLang] || LOCALES.en).bcp47;
+                setStage(9, t("pillProcessing"), `${bcp47}`, "active");
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = bcp47;
+                const voice = pickBestVoice(bcp47);
+                if (voice) utter.voice = voice;
+                utter.onend = () => setStage(9, t("pillSuccess"), text, "done");
+                utter.onerror = (e) => setStage(9, t("pillError"), e.error || "TTS", "error");
+                window.speechSynthesis.speak(utter);
+            };
+
+            const renderTranscript = (mode, command, data, statusLabel, interimText = "") => {
+                voiceTranscript.textContent = "";
+                const rows = [
+                    { cls: "text-accentCyan", text: `${t("inputLabel")} [${mode}]: ${command}` },
+                    { cls: "text-accentViolet mt-1", text: `${t("intentLabel")}: ${data.intent || "UNKNOWN"} | ${t("statusLabel")}: ${statusLabel}` },
+                    { cls: "text-accentEmerald mt-2", text: `${t("actionLabel")}: ${data.action || ""}` }
+                ];
+                if (interimText) {
+                    rows.push({ cls: "text-slate-400 italic mt-2 text-xs", text: `${t("pillListening")}: ${interimText}` });
+                }
+                rows.forEach(({ cls, text }) => {
+                    const div = document.createElement("div");
+                    div.className = cls;
+                    div.textContent = text;
+                    voiceTranscript.appendChild(div);
+                });
+                if (data.url && isSafeHttpUrl(data.url)) {
+                    const a = document.createElement("a");
+                    a.href = data.url;
+                    a.target = sameTabToggle?.checked ? "_self" : "_blank";
+                    a.rel = "noopener noreferrer";
+                    a.textContent = `${t("openTarget")}: ${data.url}`;
+                    a.className = "block mt-3 text-accentCyan underline text-xs font-mono hover:text-white";
+                    voiceTranscript.appendChild(a);
+                }
+            };
+
+            const navigateToUrl = (url, forceSameTab) => {
+                if (!url || !isSafeHttpUrl(url)) return false;
+                if (forceSameTab) {
+                    window.location.assign(url);
+                    return true;
+                }
+                const win = window.open(url, "_blank", "noopener,noreferrer");
+                return Boolean(win);
+            };
+
+            async function processPipelineCommand(rawCommand, mode = "TEXT") {
+                const command = String(rawCommand || "").trim();
+                if (!command) return;
+
+                const startedAt = performance.now();
+                setMicState("processing", "pillProcessing");
+
+                if (mode !== "VOICE") {
+                    setStage(1, t("pillSuccess"), mode, "done");
+                    setStage(2, t("pillSuccess"), command, "done");
+                } else {
+                    setStage(2, t("pillSuccess"), command, "done");
+                }
+
+                const detectedLang = detectScriptLanguage(command, currentLang);
+                const responseLang = currentLang;
+                const locale = (LOCALES[responseLang] || LOCALES.en).bcp47;
+                setStage(3, t("pillSuccess"), `${detectedLang.toUpperCase()} -> ${responseLang.toUpperCase()}`, "done");
+
+                const { normalized, tokens } = normalizeAndTokenize(command);
+                document.getElementById("diagDetectedLang").textContent = `${detectedLang.toUpperCase()} (${locale})`;
+
+                setStage(4, t("pillProcessing"), normalized, "active");
+                const resolved = resolveClientCommand(command, normalized);
+                if (!resolved || !isSafeHttpUrl(resolved.url)) {
+                    setStage(4, t("pillError"), command, "error");
+                    setMicState("error", "pillError");
+                    return;
+                }
+                setStage(4, t("pillSuccess"), resolved.intent, "done");
+
+                const entitySummary = `${resolved.platform || "-"} | ${resolved.query || "-"} | n=${tokens.length}`;
+                document.getElementById("diagEntities").textContent = entitySummary;
+                setStage(5, t("pillSuccess"), entitySummary, "done");
+
+                const moduleName = `${resolved.platform || "web"}_executor`;
+                document.getElementById("diagModule").textContent = moduleName;
+                setStage(6, t("pillSuccess"), moduleName, "done");
+
+                document.getElementById("diagContext").textContent = `${resolved.platform || "web"} :: ${resolved.query || "open"}`;
+                setStage(7, t("pillProcessing"), "/api/command", "active");
+
+                let backendData = null;
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+                    const res = await fetch(`${BACKEND_URL}/api/command`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            command,
+                            normalized_command: normalized,
+                            detected_lang: detectedLang,
+                            lang: responseLang,
+                            selected_language: responseLang,
+                            recognition_locale: (LOCALES[currentLang] || LOCALES.en).bcp47,
+                            response_language: responseLang,
+                            speech_output_language: locale,
+                            mode,
+                            area: currentArea,
+                            coords: currentCoords,
+                            context: lastContext,
+                            resolved_preview: resolved
+                        }),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    document.getElementById("metricHttpStatus").textContent = String(res.status);
+                    if (!res.ok) {
+                        const errBody = await res.text().catch(() => "");
+                        throw new Error(`HTTP ${res.status} ${errBody.slice(0, 120)}`);
+                    }
+                    backendData = await res.json();
+                    backendBadgeState = "online";
+                    renderBackendBadge();
+                    setStage(7, t("pillSuccess"), `HTTP ${res.status}`, "done");
+                } catch (err) {
+                    const elapsed = Math.round(performance.now() - startedAt);
+                    document.getElementById("metricLatency").textContent = `${elapsed}ms`;
+                    setStage(7, t("pillError"), err.message, "error");
+                    setStage(8, t("pillError"), "", "error");
+                    setStage(9, t("stageInactive"), "", "inactive");
+                    setMicState("error", "pillError");
+                    backendBadgeState = "error";
+                    renderBackendBadge();
+                    setErrorKey("backendError", err.message);
+                    renderTranscript(mode, command, { intent: resolved.intent, action: err.message }, t("pillError"));
+                    sessionHistory.unshift({ created_at: new Date().toISOString(), mode, raw_command: command, intent: resolved.intent, status: "FAILED", duration_ms: elapsed });
+                    renderHistoryTable(sessionHistory);
+                    return;
+                }
+
+                if (backendData.requires_confirmation) {
+                    setStage(7, t("pillProcessing"), "CONFIRM", "active");
+                    const payload = backendData.confirmation_payload || {};
+                    const approved = window.confirm(`${payload.summary || backendData.action || command}`);
+                    try {
+                        await fetch(`${BACKEND_URL}/api/confirmations/${encodeURIComponent(backendData.confirmation_id || "")}`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ approved })
+                        });
+                    } catch (err) {
+                        setErrorKey("backendError", err.message);
+                    }
+                    if (!approved) {
+                        const elapsed = Math.round(performance.now() - startedAt);
+                        document.getElementById("metricLatency").textContent = `${elapsed}ms`;
+                        setStage(8, t("pillCancelled"), "", "error");
+                        setStage(9, t("stageInactive"), "", "inactive");
+                        setMicState("idle", "pillCancelled");
+                        renderTranscript(mode, command, backendData, t("pillCancelled"));
+                        await syncHistoryFromBackend();
+                        return;
+                    }
+                    const confirmRes = await fetch(`${BACKEND_URL}/api/command`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ command, lang: responseLang, selected_language: responseLang, response_language: responseLang, mode, area: currentArea, coords: currentCoords, context: lastContext, confirm: true, confirmation_id: backendData.confirmation_id })
+                    });
+                    if (!confirmRes.ok) throw new Error(`HTTP ${confirmRes.status}`);
+                    backendData = await confirmRes.json();
+                }
+
+                const finalData = backendData && isSafeHttpUrl(backendData.url) ? backendData : null;
+                if (!finalData) {
+                    setStage(8, t("pillError"), "", "error");
+                    setMicState("error", "pillError");
+                    return;
+                }
+
+                const elapsed = Math.round(performance.now() - startedAt);
+                document.getElementById("metricLatency").textContent = `${finalData.duration_ms ?? elapsed}ms`;
+                setStage(8, t("pillSuccess"), finalData.url, "done");
+
+                lastContext = { platform: finalData.platform || resolved.platform, query: finalData.query || resolved.query, area: currentArea || lastContext.area };
+                renderTranscript(mode, command, finalData, t("pillSuccess"));
+                speakReply(finalData.action || "", responseLang);
+
+                const opened = navigateToUrl(finalData.url, Boolean(sameTabToggle?.checked));
+                if (!opened && !sameTabToggle?.checked) {
+                    setErrorKey("errPopup");
+                } else {
+                    setErrorKey("noError");
+                }
+                setMicState("success", "pillSuccess");
+                await syncHistoryFromBackend();
+            }
+
+            const stopVoice = () => {
+                manualStopRequested = true;
+                try {
+                    recognition?.stop();
+                } catch {}
+            };
+
+            const startVoiceSession = () => {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) {
+                    setStage(1, t("pillUnsupported"), "", "error");
+                    setMicState("error", "pillUnsupported");
+                    setErrorKey("errUnsupported");
+                    return;
+                }
+
+                if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+                    setErrorKey("errInsecure");
+                }
+
+                manualStopRequested = false;
+                lastHandledResultIndex = -1;
+
+                if (recognition) {
+                    recognition.onstart = null;
+                    recognition.onresult = null;
+                    recognition.onerror = null;
+                    recognition.onend = null;
+                    try { recognition.abort(); } catch {}
+                }
+
+                recognition = new SR();
+                recognition.continuous = Boolean(continuousToggle?.checked);
+                recognition.interimResults = true;
+                recognition.maxAlternatives = 1;
+                const locale = (LOCALES[currentLang] || LOCALES.en).bcp47;
+                recognition.lang = locale;
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-accentEmerald animate-ping";
+                    setMicState("listening", "pillListening");
+                    setStage(1, t("pillListening"), locale, "active");
+                    setStage(2, t("pillListening"), locale, "active");
+                    startWaveFeedback();
+                    applyStaticTranslations();
+                };
+
+                recognition.onresult = (event) => {
+                    let interim = "";
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const res = event.results[i];
+                        const txt = (res[0]?.transcript || "").trim();
+                        if (!txt) continue;
+                        if (res.isFinal) {
+                            if (i > lastHandledResultIndex) {
+                                lastHandledResultIndex = i;
+                                setStage(1, t("pillSuccess"), locale, "done");
+                                processPipelineCommand(txt, "VOICE");
+                            }
+                        } else {
+                            interim += (interim ? " " : "") + txt;
+                        }
+                    }
+                    if (interim) {
+                        setStage(2, t("pillListening"), interim, "active");
+                        renderTranscript("VOICE", interim, { intent: "...", action: "" }, t("pillListening"), interim);
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    const code = event.error || "unknown";
+                    const keyMap = {
+                        "not-allowed": "errNotAllowed",
+                        "audio-capture": "errAudioCapture",
+                        "no-speech": "errNoSpeech",
+                        "network": "errNetwork",
+                        "language-not-supported": "errLanguage"
+                    };
+                    setStage(1, t("pillError"), code, "error");
+                    setMicState("error", "pillError");
+                    setErrorKey(keyMap[code] || "backendError", keyMap[code] ? "" : code);
+                    if (code === "not-allowed" || code === "audio-capture") {
+                        manualStopRequested = true;
+                    }
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+                    stopWaveFeedback();
+                    applyStaticTranslations();
+                    if (continuousToggle?.checked && !manualStopRequested) {
+                        lastHandledResultIndex = -1;
+                        try {
+                            recognition.start();
+                        } catch {}
+                    } else if (micConsoleFrame.dataset.state === "listening") {
+                        setMicState("idle", "pillIdle");
+                    }
+                };
+
+                try {
+                    recognition.start();
+                } catch (err) {
+                    stopWaveFeedback();
+                    setStage(1, t("pillError"), err.message, "error");
+                    setMicState("error", "pillError");
+                    setErrorKey("backendError", err.message);
+                }
+            };
+
+            const toggleVoice = () => {
+                if (isListening) {
+                    stopVoice();
+                    return;
+                }
+                startVoiceSession();
+            };
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                        currentCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+                        try {
+                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentCoords.lat}&lon=${currentCoords.lon}`);
+                            const data = await res.json();
+                            currentArea = data?.address?.suburb || data?.address?.city || data?.address?.town || data?.address?.county || null;
+                        } catch {}
+                    },
+                    () => {},
+                    { timeout: 4000, maximumAge: 60000 }
+                );
+            }
+
+            langSelect.value = currentLang;
+            langSelect?.addEventListener("change", (e) => {
+                const nextLang = LOCALES[e.target.value] ? e.target.value : "en";
+                currentLang = nextLang;
+                try { localStorage.setItem(STORAGE_LANG_KEY, currentLang); } catch {}
+                const wasListening = isListening;
+                if (wasListening) {
+                    manualStopRequested = true;
+                    try { recognition?.stop(); } catch {}
+                }
+                applyStaticTranslations();
+                renderHistoryTable(sessionHistory);
+                if (wasListening) {
+                    setTimeout(() => startVoiceSession(), 120);
+                }
+            });
+
+            document.getElementById("btnResetStages")?.addEventListener("click", resetStages);
+            document.getElementById("btnRefreshHistory")?.addEventListener("click", syncHistoryFromBackend);
+
+            document.getElementById("textCommandForm")?.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const input = document.getElementById("textCommandInput");
+                const cmd = input.value.trim();
+                if (!cmd) return;
+                processPipelineCommand(cmd, "TEXT");
+                input.value = "";
+            });
+
+            btnVoiceTrigger?.addEventListener("click", toggleVoice);
+            btnVoiceCaption?.addEventListener("click", toggleVoice);
+
+            window.addEventListener("pagehide", () => {
+                stopVoice();
+                stopWaveFeedback();
+                if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            });
+
+            buildStageCards();
+            buildWaveBars("waveLeft", "bg-accentCyan");
+            buildWaveBars("waveRight", "bg-accentViolet");
+            applyStaticTranslations();
+            checkHealth();
+        });
+    </script>
 </body>
 </html>
