@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cognitive Speech AI — Real-Time Voice Console</title>
+    <title>Executive AI Secretary — Real-Time Voice Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -88,7 +88,7 @@
                 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500"></span>
             </span>
             <span id="navLogo" class="text-lg md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-accentCyan via-sky-300 to-accentViolet bg-clip-text text-transparent">
-                Cognitive Speech AI
+                Executive AI Secretary
             </span>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-6 mt-3 md:mt-0">
@@ -117,9 +117,9 @@
     </nav>
 
     <section id="console" class="max-w-5xl mx-auto w-full px-6 pt-10 pb-6 text-center">
-        <h1 id="heroTitle" class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight text-white">Cognitive Speech AI</h1>
+        <h1 id="heroTitle" class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight text-white">Executive AI Secretary</h1>
         <p id="heroDesc" class="text-slate-400 max-w-2xl mx-auto text-sm mb-6">
-            Real-time speech capture, intent resolution, and backend execution backed by Flask and PostgreSQL.
+            Real-time executive voice console, intent resolution, and backend execution for rames-qa/Executive-AI-Secretary, backed by Flask and PostgreSQL.
         </p>
 
         <div class="panel-card rounded-3xl p-5 md:p-6 mb-6 text-left">
@@ -265,14 +265,14 @@
     </section>
 
     <footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
-        &copy; 2026 All Rights Reserved &mdash; Rameshkumar K
+        &copy; 2026 All Rights Reserved &mdash; Rameshkumar K (rames-qa/Executive-AI-Secretary)
     </footer>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             const BACKEND_URL = "https://cognitive-speech-ai-api.onrender.com";
             const REQUEST_TIMEOUT_MS = 60000;
-            const STORAGE_LANG_KEY = "cognitive_speech_lang";
+            const STORAGE_LANG_KEY = "executive_ai_secretary_lang";
 
             const LANG_CONFIG = {
                 en: { htmlLang: "en", bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
@@ -280,7 +280,7 @@
                 hi: { htmlLang: "hi", bcp47: "hi-IN", voiceIdle: "माइक्रोफ़ोन तैयार", voiceActive: "आवाज़ रिकॉर्ड हो रही है...", prompt: "अपना कमांड बोलें या टाइप करें...", btnStart: "वॉइस असिस्टेंट सक्रिय करने के लिए क्लिक करें", btnStop: "रोकने के लिए क्लिक करें" },
                 kn: { htmlLang: "kn", bcp47: "kn-IN", voiceIdle: "ಮೈಕ್ರೊಫೋನ್ ಸಿದ್ಧ", voiceActive: "ಧ್ವನಿ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ...", prompt: "ನಿಮ್ಮ ಆಜ್ಞೆಯನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ...", btnStart: "ವಾಯ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ", btnStop: "ನಿಲ್ಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ" },
                 te: { htmlLang: "te", bcp47: "te-IN", voiceIdle: "మైక్రోఫోన్ సిద్ధంగా ఉంది", voiceActive: "వాయిస్ రికార్డింగ్...", prompt: "మీ ఆదేశాన్ని మాట్లాడండి లేదా టైప్ చేయండి...", btnStart: "వాయిస్ అసిస్టెంట్‌ను ఆన్ చేయడానికి క్లిక్ చేయండి", btnStop: "ఆపడానికి క్లిక్ చేయండి" },
-                ml: { htmlLang: "ml", bcp47: "ml-IN", voiceIdle: "മൈക്രോഫോൺ സജ്ജം", voiceActive: "ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു...", prompt: "നിങ്ങളുടെ കമാൻഡ് പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക...", btnStart: "വോയ്‌സ് അസിസ്റ്റന്റ് സജീവമാക്കാൻ ക്ലിക്ക് ചെയ്യുക", btnStop: "നിർത്താൻ ക്ലിക്ക് ചെയ്യുക" },
+                ml: { htmlLang: "ml", bcp47: "ml-IN", voiceIdle: "മൈക്രോഫോൺ സജ്ജം", voiceActive: "ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു...", prompt: "നിങ്ങളുടെ കമാൻഡ് പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക...", btnStart: "വോയ്‌സ് അസിസ്റ്റന്റ് സജീവമാക്കാൻ ക്ലിക്ക് ചെയ്യുക", btnStop: "നിർത്താൻ ക്ലിക്ക് చేయുക" },
                 bn: { htmlLang: "bn", bcp47: "bn-IN", voiceIdle: "মাইক্রোফোন প্রস্তুত", voiceActive: "কণ্ঠস্বর রেকর্ড হচ্ছে...", prompt: "আপনার কমান্ড বলুন বা টাইপ করুন...", btnStart: "ভয়েস অ্যাসিস্ট্যান্ট চালু করতে ক্লিক করুন", btnStop: "বন্ধ করতে ক্লিক করুন" },
                 mr: { htmlLang: "mr", bcp47: "mr-IN", voiceIdle: "मायक्रोफोन सज्ज", voiceActive: "आवाज रेकॉर्ड होत आहे...", prompt: "तुमचा कमांड बोला किंवा टाइप करा...", btnStart: "व्हॉइस असिस्टंट सुरू करण्यासाठी क्लिक करा", btnStop: "थांबवण्यासाठी क्लिक करा" },
                 gu: { htmlLang: "gu", bcp47: "gu-IN", voiceIdle: "માઇક્રોફોન તૈયાર", voiceActive: "અવાજ રેકોર્ડ થઈ રહ્યો છે...", prompt: "તમારો આદેશ બોલો અથવા ટાઇપ કરો...", btnStart: "વૉઇસ આસિસ્ટન્ટ સક્રિય કરવા ક્લિક કરો", btnStop: "બંધ કરવા ક્લિક કરો" },
@@ -292,7 +292,7 @@
 
             const I18N = {
                 en: {
-                    pageTitle: "Cognitive Speech AI — Real-Time Voice Console",
+                    pageTitle: "Executive AI Secretary — Real-Time Voice Console",
                     backendChecking: "CHECKING...",
                     backendOnline: "ONLINE",
                     backendError: "ERROR",
