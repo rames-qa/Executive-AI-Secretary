@@ -210,60 +210,83 @@
         <div id="stageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
-    <section id="telemetry" class="max-w-7xl mx-auto w-full px-6 pb-14">
-        <div class="panel-card rounded-3xl p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-lineSoft/80 pb-4 mb-5">
-                <div>
-                    <h2 class="text-lg font-bold text-white">Real Execution Telemetry &amp; History</h2>
-                    <p id="lastErrorBanner" class="text-xs font-mono text-slate-400 mt-1">No errors recorded in this session.</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
-                    <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentCyan">API: <strong id="metricHttpStatus">--</strong></span>
-                    <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentEmerald">Latency: <strong id="metricLatency">--</strong></span>
-                    <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentViolet">DB Records: <strong id="metricDbCount">0</strong></span>
-                    <button id="btnRefreshHistory" type="button" class="px-3 py-1 rounded-lg bg-surfaceElevated hover:bg-slate-800 border border-lineSoft text-white cursor-pointer">Sync DB</button>
-                </div>
+   <section id="telemetry" class="max-w-7xl mx-auto w-full px-6 pb-6 space-y-6">
+    <div class="panel-card rounded-3xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-lineSoft/80 pb-4 mb-5">
+            <div>
+                <h2 class="text-lg font-bold text-white">Real Execution Telemetry &amp; History</h2>
+                <p id="lastErrorBanner" class="text-xs font-mono text-slate-400 mt-1">No errors recorded in this session.</p>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
-                    <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
-                </div>
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
-                    <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
-                </div>
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
-                    <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
-                </div>
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
-                    <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs font-mono border-collapse">
-                    <thead>
-                        <tr class="border-b border-lineSoft text-slate-400">
-                            <th class="py-2 pr-3">Time</th>
-                            <th class="py-2 pr-3">Mode</th>
-                            <th class="py-2 pr-3">Command</th>
-                            <th class="py-2 pr-3">Intent</th>
-                            <th class="py-2 pr-3">Status</th>
-                            <th class="py-2">ms</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody" class="divide-y divide-lineSoft/60 text-slate-200">
-                        <tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No persisted commands loaded yet.</td></tr>
-                    </tbody>
-                </table>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+                <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentCyan">API: <strong id="metricHttpStatus">--</strong></span>
+                <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentEmerald">Latency: <strong id="metricLatency">--</strong></span>
+                <span class="px-3 py-1 rounded-lg bg-surfaceBase border border-lineSoft text-accentViolet">DB Records: <strong id="metricDbCount">0</strong></span>
+                <button id="btnRefreshHistory" type="button" class="px-3 py-1 rounded-lg bg-surfaceElevated hover:bg-slate-800 border border-lineSoft text-white cursor-pointer">Sync DB</button>
             </div>
         </div>
-    </section>
-
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
+                <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
+            </div>
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
+                <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
+            </div>
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
+                <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
+            </div>
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
+                <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono border-collapse">
+                <thead>
+                    <tr class="border-b border-lineSoft text-slate-400">
+                        <th class="py-2 pr-3">Time</th>
+                        <th class="py-2 pr-3">Mode</th>
+                        <th class="py-2 pr-3">Command</th>
+                        <th class="py-2 pr-3">Intent</th>
+                        <th class="py-2 pr-3">Status</th>
+                        <th class="py-2">ms</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody" class="divide-y divide-lineSoft/60 text-slate-200">
+                    <tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No persisted commands loaded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- Screenshot & Evidence Management Gallery -->
+    <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-borderCol flex flex-col justify-between h-[350px] sm:h-[400px]">
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderCol pb-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold text-[var(--text-main)] uppercase tracking-wider">
+                        Evidence Gallery (.PNG)
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="fullArchiveBadge" class="text-[10px] font-mono text-neonBlue bg-indigo-950/90 px-2 py-0.5 rounded border border-indigo-700/60">
+                        0 Artifacts
+                    </span>
+                    <button type="button" onclick="captureFullProofScreenshot()" class="px-2.5 py-1 rounded bg-gradient-to-r from-neonBlue to-neonGreen text-slate-950 font-mono font-extrabold text-[10px] cursor-pointer">
+                        + Capture
+                    </button>
+                </div>
+            </div>
+            <div id="fullGallery" class="grid grid-cols-2 gap-2.5 sm:gap-3 h-60 sm:h-72 overflow-y-auto p-1 font-mono text-xs">
+                <div id="emptyGalleryNotice" class="col-span-2 flex flex-col items-center justify-center h-full border border-dashed border-borderCol rounded-xl text-[var(--text-sub)] text-xs text-center p-4">
+                    <span>No screenshot evidence captured yet.</span>
+                    <span class="text-[10px] text-[var(--text-sub)] mt-1">Say <strong>"Okay"</strong> or tap <strong>+ Capture</strong> after executing a command.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
     <footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
         &copy; 2026 All Rights Reserved &mdash; Rameshkumar K (rames-qa/Executive-AI-Secretary)
     </footer>
