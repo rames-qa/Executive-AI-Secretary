@@ -1,6 +1,4 @@
-
 name: ExecutiveOne AI - Advanced CI
-
 on:
   push:
     branches:
@@ -71,12 +69,10 @@ jobs:
           name: executiveone-ai-application
           path: target/*.jar
           if-no-files-found: error
-          retention-days: 30
-
-  # ==========================================
+   # ==========================================
   # JOB 2: GOOGLE OSV DEPENDENCY SECURITY SCAN
   # ==========================================
-    security:
+  security:
     name: Google OSV Dependency Security Scan
     permissions:
       actions: read
@@ -86,9 +82,6 @@ jobs:
     with:
       scan-args: |-
         --recursive
-        ./
-      fail-on-vuln: true
-      upload-sarif: true
         ./
       fail-on-vuln: true
       upload-sarif: true
