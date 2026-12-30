@@ -72,6 +72,7 @@ jobs:
    # ==========================================
   # JOB 2: GOOGLE OSV DEPENDENCY SECURITY SCAN
   # ==========================================
+  jobs:
   security:
     name: Google OSV Dependency Security Scan
     permissions:
