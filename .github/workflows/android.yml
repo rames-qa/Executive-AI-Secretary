@@ -1,4 +1,6 @@
+
 name: ExecutiveOne AI - Advanced CI
+
 on:
   push:
     branches:
@@ -35,6 +37,7 @@ jobs:
     timeout-minutes: 30
 
     steps:
+
       # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v7
@@ -47,13 +50,13 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # Step 3: Verify environment
+      # Step 3: Verify Java and Maven
       - name: Verify Java and Maven
         run: |
           java -version
           mvn -version
 
-      # Step 4: Build, compile, test and package
+      # Step 4: Build, test and package
       - name: Build and verify application
         run: mvn -B -ntp clean verify
 
@@ -69,7 +72,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      # Step 6: Upload executable Spring Boot JAR
+      # Step 6: Upload Spring Boot JAR
       - name: Upload Spring Boot JAR
         if: success()
         uses: actions/upload-artifact@v7
@@ -88,13 +91,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
-    # Skip security scan for forked pull requests
-    # because repository secrets are unavailable.
+    # Skip forked pull requests because secrets
+    # are unavailable to forked repositories.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
+
       # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v7
@@ -115,16 +119,25 @@ jobs:
       - name: Validate NVD API key
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        shell: bash
         run: |
           if [ -z "$NVD_API_KEY" ]; then
             echo "::error::NVD_API_KEY repository secret is missing."
-            echo "Add NVD_API_KEY under GitHub repository Actions secrets."
             exit 1
           fi
 
-          echo "NVD API key is configured."
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "apiKey: $NVD_API_KEY" \
+            "https://services.nvd.nist.gov/rest/json/cves/2.0?resultsPerPage=1")
 
-      # Step 5: Cache OWASP Dependency-Check database
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::error::NVD API authentication failed. HTTP status: $HTTP_CODE"
+            exit 1
+          fi
+
+          echo "NVD API authentication successful."
+
+      # Step 5: Cache OWASP database
       - name: Cache OWASP database
         uses: actions/cache@v6
         with:
@@ -146,7 +159,7 @@ jobs:
             -DnvdMaxRetryCount=10 \
             -Dformats=HTML,JSON,SARIF
 
-      # Step 7: Check generated security reports
+      # Step 7: Check generated reports
       - name: Check security report files
         id: report_check
         if: always()
@@ -155,12 +168,13 @@ jobs:
           if compgen -G "target/dependency-check-report.*" > /dev/null; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "OWASP security reports found."
+            ls -lh target/dependency-check-report.*
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "::warning::No OWASP security reports were generated."
           fi
 
-      # Step 8: Upload OWASP security reports
+      # Step 8: Upload security reports
       - name: Upload OWASP security reports
         if: always() && steps.report_check.outputs.exists == 'true'
         uses: actions/upload-artifact@v7
@@ -168,4 +182,3 @@ jobs:
           name: executiveone-owasp-security-report
           path: target/dependency-check-report.*
           if-no-files-found: error
-          retention-days: 30
