@@ -1,6 +1,4 @@
-
 name: ExecutiveOne AI - Advanced CI
-
 on:
   push:
     branches:
@@ -13,13 +11,11 @@ on:
 
   workflow_dispatch:
 
-# Minimum GitHub token permissions
 permissions:
   contents: read
 
-# Cancel older runs for the same branch
 concurrency:
-  group: executiveone-ci-${{ github.ref }}
+  group: executiveone-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -29,7 +25,7 @@ env:
 jobs:
 
   # ==========================================
-  # JOB 1: BUILD AND TEST
+  # JOB 1: BUILD, TEST AND PACKAGE
   # ==========================================
   build:
     name: Java 21 - Maven Build and Test
@@ -37,30 +33,24 @@ jobs:
     timeout-minutes: 30
 
     steps:
-
-      # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v7
 
-      # Step 2: Configure Java 21 and Maven cache
       - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
-      # Step 3: Verify Java and Maven
       - name: Verify Java and Maven
         run: |
           java -version
           mvn -version
 
-      # Step 4: Build, test and package
-      - name: Build and verify application
+      - name: Build, test and verify application
         run: mvn -B -ntp clean verify
 
-      # Step 5: Upload test reports
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -72,8 +62,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      # Step 6: Upload Spring Boot JAR
-      - name: Upload Spring Boot JAR
+      - name: Upload Spring Boot application JAR
         if: success()
         uses: actions/upload-artifact@v7
         with:
@@ -81,7 +70,6 @@ jobs:
           path: target/*.jar
           if-no-files-found: error
           retention-days: 30
-
 
   # ==========================================
   # JOB 2: OWASP DEPENDENCY SECURITY SCAN
@@ -91,54 +79,48 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
-    # Skip forked pull requests because secrets
-    # are unavailable to forked repositories.
+    # Do not run secret-dependent scanning on fork PRs
+    # or Dependabot-triggered workflows.
     if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+      (
+        github.event_name != 'pull_request' ||
+        github.event.pull_request.head.repo.full_name == github.repository
+      ) &&
+      github.actor != 'dependabot[bot]'
 
     steps:
-
-      # Step 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v7
 
-      # Step 2: Configure Java 21
       - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
-      # Step 3: Verify Maven
-      - name: Verify Maven
-        run: mvn -version
+      - name: Verify Java and Maven
+        run: |
+          java -version
+          mvn -version
 
-      # Step 4: Validate NVD API key
-      - name: Validate NVD API key
+      # Check that the repository secret exists.
+      # Never print the secret value.
+      - name: Check NVD API secret configuration
+        shell: bash
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        shell: bash
         run: |
           if [ -z "$NVD_API_KEY" ]; then
             echo "::error::NVD_API_KEY repository secret is missing."
+            echo "Configure it in Settings > Secrets and variables > Actions."
             exit 1
           fi
 
-          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
-            -H "apiKey: $NVD_API_KEY" \
-            "https://services.nvd.nist.gov/rest/json/cves/2.0?resultsPerPage=1")
+          echo "NVD_API_KEY secret is configured."
 
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "::error::NVD API authentication failed. HTTP status: $HTTP_CODE"
-            exit 1
-          fi
-
-          echo "NVD API authentication successful."
-
-      # Step 5: Cache OWASP database
-      - name: Cache OWASP database
+      # Cache the OWASP vulnerability database.
+      - name: Cache OWASP Dependency-Check database
         uses: actions/cache@v6
         with:
           path: ~/.m2/dependency-check-data
@@ -146,8 +128,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-owasp-13.1.0-
 
-      # Step 6: Run OWASP Dependency-Check
-      - name: OWASP Dependency Vulnerability Scan
+      # Run the actual NVD-backed vulnerability scan.
+      - name: Run OWASP Dependency-Check
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
@@ -159,22 +141,26 @@ jobs:
             -DnvdMaxRetryCount=10 \
             -Dformats=HTML,JSON,SARIF
 
-      # Step 7: Check generated reports
-      - name: Check security report files
+      # Check whether the scan generated its reports.
+      - name: Check OWASP report files
         id: report_check
         if: always()
         shell: bash
         run: |
-          if compgen -G "target/dependency-check-report.*" > /dev/null; then
+          if [ -f target/dependency-check-report.html ] || \
+             [ -f target/dependency-check-report.json ] || \
+             [ -f target/dependency-check-report.sarif ]; then
+
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "OWASP security reports found."
+            echo "OWASP security reports generated."
             ls -lh target/dependency-check-report.*
+
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "::warning::No OWASP security reports were generated."
           fi
 
-      # Step 8: Upload security reports
+      # Upload reports even if the scan fails after generating them.
       - name: Upload OWASP security reports
         if: always() && steps.report_check.outputs.exists == 'true'
         uses: actions/upload-artifact@v7
